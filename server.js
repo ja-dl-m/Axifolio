@@ -36,6 +36,10 @@ const ADMIN_PATH = (() => {
   if (want) console.log('  ADMIN_PATH must be a secret word (4-64 letters, numbers, - or _) other than "admin". Using a random address instead.');
   return '/edit-' + crypto.randomBytes(8).toString('hex');
 })();
+// Content-Security-Policy: only the site's own script files may run (no injected or inline scripts),
+// fonts come from Google Fonts, and the only outside frames are YouTube / Vimeo players.
+const CSP_SITE = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'self'";
+const CSP_EDITOR = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'";
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_BACKUPS = 30;
 
@@ -108,12 +112,14 @@ const COOKIE = 'axifolio_session_' + PORT; // per port: two copies on one comput
 const EDITOR_COOKIE = 'axifolio_editor_' + PORT;
 const EDITOR_KEY = crypto.createHash('sha256').update('axifolio-editor:' + ADMIN_PATH).digest('hex');
 const sessions = new Map(); // token -> expiry
-const SESSION_MS = 1000 * 60 * 60 * 12;
+const SESSION_MS = 1000 * 60 * 60 * 12; // longest a sign-in lasts
+const IDLE_MS = 1000 * 60 * 30;         // signed out after 30 minutes without activity
+const sessionOver = (s, now) => s.exp < now || now - s.seen > IDLE_MS;
 function newSession() {
   const now = Date.now();
-  for (const [k, exp] of sessions) if (exp < now) sessions.delete(k);
+  for (const [k, s] of sessions) if (sessionOver(s, now)) sessions.delete(k);
   const t = crypto.randomBytes(32).toString('hex');
-  sessions.set(t, Date.now() + SESSION_MS);
+  sessions.set(t, { exp: now + SESSION_MS, seen: now });
   return t;
 }
 function getCookie(req, name) {
@@ -122,9 +128,11 @@ function getCookie(req, name) {
 }
 function isAuthed(req) {
   const t = getCookie(req, COOKIE);
-  const exp = t && sessions.get(t);
-  if (!exp) return false;
-  if (exp < Date.now()) { sessions.delete(t); return false; }
+  const s = t && sessions.get(t);
+  if (!s) return false;
+  const now = Date.now();
+  if (sessionOver(s, now)) { sessions.delete(t); return false; }
+  s.seen = now; // activity keeps the sign-in alive
   return true;
 }
 
@@ -152,6 +160,33 @@ async function writeAtomic(file, data) {
   const tmp = file + '.' + process.pid + '.tmp';
   await fsp.writeFile(tmp, data);
   await fsp.rename(tmp, file);
+}
+
+// An upload must really be the kind of file its name says (checked from its first bytes),
+// and an SVG may not contain scripts or embedded pages.
+function checkUpload(ext, buf) {
+  const hex = (n) => buf.subarray(0, n).toString('hex');
+  const text = (a, b) => buf.toString('latin1', a, b);
+  let ok = false;
+  switch (ext) {
+    case '.png': ok = hex(8) === '89504e470d0a1a0a'; break;
+    case '.jpg': case '.jpeg': ok = hex(3) === 'ffd8ff'; break;
+    case '.gif': ok = /^GIF8[79]a$/.test(text(0, 6)); break;
+    case '.webp': ok = text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP'; break;
+    case '.avif': case '.mp4': ok = text(4, 8) === 'ftyp'; break;
+    case '.ico': ok = hex(4) === '00000100'; break;
+    case '.webm': ok = hex(4) === '1a45dfa3'; break;
+    case '.pdf': { const at = buf.indexOf('%PDF-'); ok = at >= 0 && at < 1024; break; }
+    case '.svg': {
+      const svg = buf.toString('utf8');
+      if (!/<svg[\s>]/i.test(svg)) break;
+      if (/<script|<foreignObject|<iframe|<embed|<object|javascript:|\son[a-z]+\s*=/i.test(svg)) {
+        return "This SVG contains scripts or embedded content, so it can't be uploaded. Export it again without scripts, or use a PNG.";
+      }
+      ok = true; break;
+    }
+  }
+  return ok ? '' : `This isn't a real ${ext.slice(1).toUpperCase()} file (its contents don't match its name). Try saving or exporting it again.`;
 }
 
 function slugName(name) {
@@ -260,6 +295,8 @@ async function api(req, res, url) {
     if (!UPLOAD_EXT.has(ext)) return json(res, 400, { error: `File type ${ext || '(none)'} not allowed` });
     const buf = await readBody(req, MAX_UPLOAD);
     if (!buf.length) return json(res, 400, { error: 'Empty file' });
+    const bad = checkUpload(ext, buf);
+    if (bad) return json(res, 400, { error: bad });
     let name = base + ext, i = 1;
     while (fs.existsSync(path.join(UPLOADS, name))) name = `${base}-${i++}${ext}`;
     await fsp.writeFile(path.join(UPLOADS, name), buf);
@@ -322,6 +359,7 @@ async function serveStatic(req, res, url) {
     }
     // Uploaded SVGs can contain script; sandbox them when opened directly.
     if (file.startsWith(UPLOADS)) headers['Content-Security-Policy'] = "default-src 'none'; img-src * data:; style-src 'unsafe-inline'; sandbox";
+    else if (type.startsWith('text/html')) headers['Content-Security-Policy'] = p.startsWith('/admin/') ? CSP_EDITOR : CSP_SITE;
     res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'X-Content-Type-Options': 'nosniff', ...headers });
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);

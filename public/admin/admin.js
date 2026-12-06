@@ -55,11 +55,12 @@
     setTimeout(() => t.classList.add('out'), 2600);
     setTimeout(() => t.remove(), 3000);
   }
+  const SIGNED_OUT = 'You were signed out after 30 minutes without activity. Sign in again: your unsaved changes are still here.';
   async function api(path, opts = {}) {
     const r = await fetch(path, { credentials: 'same-origin', ...opts });
     const ct = r.headers.get('content-type') || '';
     const data = ct.includes('json') ? await r.json() : await r.text();
-    if (r.status === 401 && path !== '/api/login') { showLogin(); throw new Error('Please sign in again'); }
+    if (r.status === 401 && path !== '/api/login') { showLogin(SIGNED_OUT); throw new Error('Please sign in again'); }
     if (!r.ok) throw new Error((data && data.error) || r.statusText);
     return data;
   }
@@ -1187,7 +1188,12 @@
   }
 
   // ================= login =================
-  function showLogin() { $('#shell').hidden = true; $('#login').hidden = false; $('#login-pw').focus(); }
+  function showLogin(msg) {
+    $('#shell').hidden = true; $('#login').hidden = false;
+    const err = $('#login-error');
+    if (typeof msg === 'string' && err) { err.textContent = msg; err.hidden = false; }
+    $('#login-pw').focus();
+  }
   { const pw = $('#login-pw'); const holder = pw.parentNode; holder.append(pwWrap(pw)); }
   $('#login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1233,5 +1239,14 @@
     return s;
   });
   checkSession().then((s) => (s.authed ? boot().then(warnDefault) : showLogin())).catch(showLogin);
+
+  // The server signs you out after 30 minutes without activity. While you work, any click or key
+  // tells it you're still here (at most every 4 minutes). Unsaved changes stay in this tab either way.
+  let lastPing = Date.now();
+  ['pointerdown', 'keydown', 'input'].forEach((type) => document.addEventListener(type, () => {
+    if ($('#shell').hidden || Date.now() - lastPing < 4 * 60 * 1000) return;
+    lastPing = Date.now();
+    fetch('/api/session').then((r) => r.json()).then((s) => { if (!s.authed) showLogin(SIGNED_OUT); }).catch(() => {});
+  }, { capture: true, passive: true }));
   function warnDefault() { if (usingDefault) toast('You are using the default test password. Set a strong one under Settings before going live.', 'warn'); }
 })();

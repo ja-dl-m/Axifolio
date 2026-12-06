@@ -120,7 +120,10 @@ Axifolio uses no outside services, so there are **no API keys** to set up.
 
 - The default password `admin123` only works on your own computer. An online copy refuses to sign in until you set `ADMIN_PASSWORD` (or change the password locally and keep `data/config.json`).
 - After 10 wrong passwords in 15 minutes (100 across everyone), sign-in pauses.
-- Passwords are stored hashed (scrypt). The session cookie is HttpOnly, SameSite=Strict, and Secure over HTTPS. Sessions last 12 hours.
+- Passwords are at least 10 characters and stored hashed (scrypt) in `data/config.json`, never in plain text. Changing it signs out every other browser.
+- The session cookie is HttpOnly, SameSite=Strict, and Secure over HTTPS. You're signed out after **30 minutes without activity** (12 hours at most). Unsaved changes stay in the open tab: sign in again and click Save.
+- A **Content-Security-Policy** lets only the site's own script files run, so injected scripts are blocked. It's sent as a header and also built into the page, so it works on static hosts too.
+- **Uploads are checked:** a file must really be the type its name says (a renamed program or web page is refused), and SVGs with scripts or embedded pages are refused.
 - A downloaded site contains only the finished pages, never the editor, password or backups.
 - Anything you hide in the editor (a whole section, or one item) is left out of the published site completely, so visitors can't find it in the page's files either.
 - Visitors can't edit anything. With **Download my website** there is no editor online at all. The editor never answers at `/admin`. It lives at a private address: the app window opens it for you, and online you choose it with `ADMIN_PATH`. Until a browser has opened that address, even the sign-in endpoint answers "not found".
