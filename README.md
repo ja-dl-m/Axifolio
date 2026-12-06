@@ -55,7 +55,7 @@ Next time, just double-click the start file again. Everything you saved is kept 
 
 - **"Node.js isn't installed":** do step 1, then double-click the start file again.
 - **"Port 3000 is already in use":** Axifolio is already running in another window. Use that one, or close it and start again.
-- **The browser didn't open:** on Windows, click **Open editor** in the Axifolio window. On a Mac, go to http://localhost:3000/admin/ yourself.
+- **The browser didn't open:** on Windows, click **Open editor** in the Axifolio window. On a Mac, copy the `Editor:` address from the Terminal window the start file opened.
 
 ### For developers
 
@@ -64,7 +64,7 @@ npm start
 ```
 
 - Site: http://localhost:3000/
-- Editor: http://localhost:3000/admin/ (default password **`admin123`**, which works on this computer only)
+- Editor: a private address printed in the terminal at start; it changes every start unless you set `ADMIN_PATH` (default password **`admin123`**, which works on this computer only)
 
 To reset to the sample content: `npm run seed -- --force`
 
@@ -102,7 +102,7 @@ Text stays at least 15px and grows with the visitor's browser text size. Menus a
 | `ADMIN_PASSWORD` | `admin123` (this computer only) | Editor password. When set, it overrides the password saved in Settings. **Required online** unless you bring a `config.json` with a changed password. |
 | `PORT` | `3000` | Port the server listens on. Most hosts set this for you. |
 | `HOST` | this computer only with the Start files; all networks with `npm start` | Network address to listen on. Set `0.0.0.0` to reach a local copy from other devices. |
-| `ADMIN_PATH` | `admin` | Address of the editor. Online, set something only you know (e.g. `studio-7k2q`) and the editor moves to `https://<your-domain>/studio-7k2q/`; `/admin` then shows "page not found". |
+| `ADMIN_PATH` | a new random address every start | Secret address of the editor: `studio-7k2q` puts it at `https://<your-domain>/studio-7k2q/`. **Set it online** so the address stays the same. `/admin` never works; it always shows "page not found". |
 
 ## Your data stays on your computer
 
@@ -123,7 +123,7 @@ Axifolio uses no outside services, so there are **no API keys** to set up.
 - Passwords are stored hashed (scrypt). The session cookie is HttpOnly, SameSite=Strict, and Secure over HTTPS. Sessions last 12 hours.
 - A downloaded site contains only the finished pages, never the editor, password or backups.
 - Anything you hide in the editor (a whole section, or one item) is left out of the published site completely, so visitors can't find it in the page's files either.
-- Visitors can't edit anything. With **Download my website** there is no editor online at all. With live editing online, set `ADMIN_PATH` so the editor lives at a secret address and `/admin` shows "page not found".
+- Visitors can't edit anything. With **Download my website** there is no editor online at all. The editor never answers at `/admin`. It lives at a private address: the app window opens it for you, and online you choose it with `ADMIN_PATH`. Until a browser has opened that address, even the sign-in endpoint answers "not found".
 
 ## Make it your own
 

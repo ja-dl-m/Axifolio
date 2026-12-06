@@ -1046,7 +1046,7 @@
 
   function renderSettingsPanel(ed) {
     const cur = el('input', { type: 'password', id: 'pw-cur', autocomplete: 'current-password', required: true });
-    const nxt = el('input', { type: 'password', id: 'pw-new', autocomplete: 'new-password', minlength: 6, required: true, 'aria-describedby': 'pw-meter-text' });
+    const nxt = el('input', { type: 'password', id: 'pw-new', autocomplete: 'new-password', minlength: 10, required: true, 'aria-describedby': 'pw-meter-text' });
     const rep = el('input', { type: 'password', id: 'pw-rep', autocomplete: 'new-password', required: true });
     const meter = strengthMeter(nxt);
     const match = el('p', { class: 'hint pw-match', 'aria-live': 'polite' });
@@ -1121,7 +1121,7 @@
   }
   function strengthMeter(input) {
     const LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-    const TIPS = ['At least 6 characters. Longer is better — try 3–4 random words or use “Suggest”.', 'Too easy to guess. Make it longer and mix in capitals, numbers and symbols.', 'Okay, but longer would be safer.', 'Good password.', 'Strong password.'];
+    const TIPS = ['At least 10 characters. Longer is better — try 3–4 random words or use “Suggest”.', 'Too easy to guess. Make it longer and mix in capitals, numbers and symbols.', 'Okay, but longer would be safer.', 'Good password.', 'Strong password.'];
     const bar = el('div', { class: 'pw-bar' }, el('span'), el('span'), el('span'), el('span'));
     const text = el('p', { class: 'hint', id: 'pw-meter-text', 'aria-live': 'polite' });
     const box = el('div', { class: 'pw-meter' }, bar, text);

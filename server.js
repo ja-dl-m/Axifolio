@@ -27,9 +27,15 @@ const PORT = Number(process.env.PORT) || 3000;
 // reachable from the local network and Windows doesn't ask about the firewall.
 // Plain `npm start` (online hosting) listens on every network interface, as hosts need.
 const HOST = process.env.HOST || (process.argv.includes('--open') ? '127.0.0.1' : '');
-// Online, the editor can live at a secret address instead of /admin (e.g. ADMIN_PATH=studio-7k2q),
-// so visitors never find a sign-in page. /admin then shows "page not found".
-const ADMIN_PATH = '/' + String(process.env.ADMIN_PATH || 'admin').replace(/^\/+|\/+$/g, '');
+// The editor never lives at /admin (that always shows "page not found"). It is at ADMIN_PATH, a secret
+// word you choose (e.g. ADMIN_PATH=studio-7k2q, for online hosting), or else at a new random address on
+// every start. The Windows app window and the Start files open it for you; the address is also printed below.
+const ADMIN_PATH = (() => {
+  const want = String(process.env.ADMIN_PATH || '').replace(/^\/+|\/+$/g, '');
+  if (want && want.toLowerCase() !== 'admin' && /^[\w-]{4,64}$/.test(want)) return '/' + want;
+  if (want) console.log('  ADMIN_PATH must be a secret word (4-64 letters, numbers, - or _) other than "admin". Using a random address instead.');
+  return '/edit-' + crypto.randomBytes(8).toString('hex');
+})();
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_BACKUPS = 30;
 
@@ -96,7 +102,11 @@ function safeEq(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-const COOKIE = 'axifolio_session';
+const COOKIE = 'axifolio_session_' + PORT; // per port: two copies on one computer don't sign each other out
+// Only a browser that opened the editor at its private address gets this cookie, and the API answers
+// nobody else: without it, even the sign-in endpoint shows "not found".
+const EDITOR_COOKIE = 'axifolio_editor_' + PORT;
+const EDITOR_KEY = crypto.createHash('sha256').update('axifolio-editor:' + ADMIN_PATH).digest('hex');
 const sessions = new Map(); // token -> expiry
 const SESSION_MS = 1000 * 60 * 60 * 12;
 function newSession() {
@@ -213,9 +223,11 @@ async function api(req, res, url) {
     const { current, next } = await readJson(req, 10000);
     // 400 (not 401) so the editor shows the message instead of signing you out
     if (!checkPassword(current || '', req)) { recordFailure(req); return json(res, 400, { error: 'Current password is wrong' }); }
-    if (!next || String(next).length < 6) return json(res, 400, { error: 'New password must be at least 6 characters' });
+    if (!next || String(next).length < 10) return json(res, 400, { error: 'New password must be at least 10 characters' });
     const salt = crypto.randomBytes(16).toString('hex');
     await writeAtomic(CONFIG, JSON.stringify({ ...loadConfig(), salt, passwordHash: hash(next, salt) }, null, 2));
+    const mine = getCookie(req, COOKIE);
+    for (const k of [...sessions.keys()]) if (k !== mine) sessions.delete(k); // sign out everywhere else
     return json(res, 200, { ok: true });
   }
 
@@ -286,9 +298,11 @@ async function serveStatic(req, res, url) {
     const { publicContent } = require('./scripts/static-site');
     return send(res, 200, JSON.stringify(publicContent(JSON.parse(raw.toString('utf8').replace(/^\uFEFF/, '')))), MIME['.json'], { 'Cache-Control': 'no-store' });
   }
-  if (ADMIN_PATH !== '/admin' && (p === '/admin' || p.startsWith('/admin/'))) return notFound(req, res);
+  // The editor is only served at its private address; /admin itself never works.
+  if (p === '/admin' || p.startsWith('/admin/')) return notFound(req, res);
   if (p === ADMIN_PATH) return send(res, 301, '', 'text/plain', { Location: ADMIN_PATH + '/' });
-  if (p.startsWith(ADMIN_PATH + '/')) p = '/admin/' + p.slice(ADMIN_PATH.length + 1);
+  let editorPage = false;
+  if (p.startsWith(ADMIN_PATH + '/')) { p = '/admin/' + p.slice(ADMIN_PATH.length + 1); editorPage = p === '/admin/' || p === '/admin/index.html'; }
   if (p.endsWith('/')) p += 'index.html';
   let file;
   if (p.startsWith('/uploads/')) {
@@ -302,6 +316,10 @@ async function serveStatic(req, res, url) {
     if (st.isDirectory()) return send(res, 301, '', 'text/plain', { Location: p + '/' });
     const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
     const headers = { 'Cache-Control': 'no-cache' };
+    if (editorPage) {
+      headers['Cache-Control'] = 'no-store';
+      headers['Set-Cookie'] = `${EDITOR_COOKIE}=${EDITOR_KEY}; HttpOnly; Path=/; SameSite=Strict${isHttps(req) ? '; Secure' : ''}`;
+    }
     // Uploaded SVGs can contain script; sandbox them when opened directly.
     if (file.startsWith(UPLOADS)) headers['Content-Security-Policy'] = "default-src 'none'; img-src * data:; style-src 'unsafe-inline'; sandbox";
     res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'X-Content-Type-Options': 'nosniff', ...headers });
@@ -332,7 +350,10 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN'); // no framing by other sites (the editor's own preview is same-origin)
   if (url.pathname.startsWith(ADMIN_PATH) || url.pathname.startsWith('/api/')) res.setHeader('X-Robots-Tag', 'noindex');
   try {
-    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname.startsWith('/api/')) {
+      if (!safeEq(getCookie(req, EDITOR_COOKIE) || '', EDITOR_KEY)) return notFound(req, res);
+      return await api(req, res, url);
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
     await serveStatic(req, res, url);
   } catch (err) {
