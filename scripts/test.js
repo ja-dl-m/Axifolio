@@ -38,6 +38,13 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
     ok('API hidden before editor opened', (await req('/api/session')).status === 404);
     ok('editor loads at private address', (await req('/test-editor/')).status === 200);
     ok('API answers after editor opened', (await req('/api/session')).status === 200);
+    {
+      // Online (through a host's proxy): the site works, the editor and API don't exist.
+      const fw = { headers: { 'X-Forwarded-For': '203.0.113.9' } };
+      ok('online: site still served', (await req('/', fw)).status === 200);
+      ok('online: editor not found', (await req('/test-editor/', fw)).status === 404);
+      ok('online: API not found', (await req('/api/session', fw)).status === 404 && (await req('/api/login', { method: 'POST', headers: { 'X-Real-IP': '203.0.113.9', 'Content-Type': 'application/json' }, body: '{"password":"admin123"}' })).status === 404);
+    }
     ok('wrong password refused', (await req('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"password":"nope"}' })).status === 401);
     ok('sign in with default (local)', (await req('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"password":"admin123"}' })).status === 200);
     const content = await (await req('/content.json')).json();

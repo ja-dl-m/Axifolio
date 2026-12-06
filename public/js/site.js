@@ -258,22 +258,17 @@
     r.setProperty('--font-head', fontStack(t.headingFont || t.font || 'Inter'));
     r.setProperty('--section-space', ({ compact: '64px', normal: '104px', airy: '144px' })[t.spacing || 'normal']);
 
-    // Typography for each kind of text. Defaults match the original design.
+    // Text sizes and the design style's typography. Defaults match the original design.
     const n = (x, d) => (isNum(x) ? Number(x) : d);
     r.setProperty('--fs', n(t.baseSize, 17) / 16 + 'rem');
     r.setProperty('--lh', n(t.lineHeight, 1.65));
-    r.setProperty('--para', n(t.paraSpacing, 1) + 'em');
     r.setProperty('--head-scale', n(t.headingScale, 100) / 100);
     r.setProperty('--head-weight', n(t.headingWeight, 600));
     r.setProperty('--head-track', n(t.headingTracking, -0.02) + 'em');
-    r.setProperty('--head-lh', n(t.headingLineHeight, 1.15));
     r.setProperty('--head-case', t.headingCase || 'none');
     r.setProperty('--label-case', t.labelCase || 'uppercase');
     r.setProperty('--label-track', n(t.labelTracking, 0.14) + 'em');
     r.setProperty('--label-size', n(t.labelSize, 74) / 100 + 'em');
-    r.setProperty('--nav-size', n(t.navSize, 15) / 16 + 'rem');
-    r.setProperty('--nav-case', t.navCase || 'none');
-    r.setProperty('--nav-track', n(t.navTracking, 0) + 'em');
     r.setProperty('--btn-case', t.buttonCase || 'none');
     r.setProperty('--btn-weight', n(t.buttonWeight, 600));
     r.setProperty('--btn-track', n(t.buttonTracking, 0) + 'em');

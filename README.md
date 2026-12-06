@@ -108,7 +108,7 @@ Text stays at least 15px and grows with the visitor's browser text size. Menus a
 ## Publishing
 
 - **Static host (free, easiest):** in the editor open **Publish** → **Download my website**, or run `npm run export` to write the same files to `dist/`. Upload them to [Netlify Drop](https://app.netlify.com/drop), [Cloudflare Pages](https://dash.cloudflare.com) or [GitHub Pages](https://pages.github.com). To update, edit locally, download again and re-upload. The editor is not included.
-- **Live editing online:** deploy the whole folder to any Node host with `npm start`. The site and the editor run as one service. Set `ADMIN_PASSWORD` and a secret `ADMIN_PATH`, and point `DATA_DIR` at persistent storage, because most hosts wipe app files on every redeploy.
+- **Running the site on a Node host:** `npm start` also serves the site online, but the editor and its API only open on the computer Axifolio runs on. Anyone else (and any request through a host or proxy) gets "page not found". Editing straight on your live site is part of Axifolio Pro.
 
 ### Link previews and search engines
 
@@ -118,7 +118,7 @@ When someone shares your link on LinkedIn, WhatsApp, Slack, Facebook or X, they 
 - **Link preview image**: the picture (a JPG or PNG, best at 1200 × 630). Empty = your profile photo.
 - **Your site's web address**: add it once your site is online (with or without `https://`), then download and upload once more. Some apps (LinkedIn, Facebook) only show the picture with the full address, and the download then also includes a `sitemap.xml` for search engines.
 
-The download also includes a `404.html` page for addresses that don't exist (all three free hosts use it automatically) and a `robots.txt`. Neither ever mentions the editor's address. A copy running online with `npm start` serves the same preview tags, 404 page, `robots.txt` and `sitemap.xml` by itself.
+The download also includes a `404.html` page for addresses that don't exist (all three free hosts use it automatically) and a `robots.txt`. Neither ever mentions the editor's address. A copy running on a Node host with `npm start` serves the same preview tags, 404 page, `robots.txt` and `sitemap.xml` by itself.
 
 SVG pictures are never used as the preview picture, because most apps can't show them.
 
@@ -127,17 +127,17 @@ SVG pictures are never used as the preview picture, because most apps can't show
 | Variable | Default | What it does |
 |---|---|---|
 | `DATA_DIR` | `./data` | Folder for content, uploads, backups and password. If it is empty on startup, the sample content is added. |
-| `ADMIN_PASSWORD` | `admin123` (this computer only) | Editor password. When set, it overrides the password saved in Settings. **Required online** unless you bring a `config.json` with a changed password. |
+| `ADMIN_PASSWORD` | `admin123` | Editor password. When set, it overrides the password saved in Settings. |
 | `PORT` | `3000` | Port the server listens on. Most hosts set this for you. |
-| `HOST` | this computer only with the Start files; all networks with `npm start` | Network address to listen on. Set `0.0.0.0` to reach a local copy from other devices. |
-| `ADMIN_PATH` | a new random address every start | Secret address of the editor: `studio-7k2q` puts it at `https://<your-domain>/studio-7k2q/`. **Set it online** so the address stays the same. `/admin` never works; it always shows "page not found". |
+| `HOST` | this computer only with the Start files; all networks with `npm start` | Network address to listen on. Set `0.0.0.0` to show the site to other devices; the editor still only opens on this computer. |
+| `ADMIN_PATH` | a new random address every start | Secret address of the editor: `studio-7k2q` puts it at `http://localhost:3000/studio-7k2q/`, so the address stays the same. `/admin` never works; it always shows "page not found". |
 
 ## Your data stays on your computer
 
 Everything you do in the editor is saved in the `data` folder inside your own copy of Axifolio, on your own computer: text in `content.json`, pictures and files in `uploads/`, automatic backups in `backups/`, and your scrambled password in `config.json`.
 
 - Nothing is sent to the Axifolio authors or anyone else. There are no accounts, no tracking and no update checks.
-- While it runs on your computer, the editor only accepts connections from that same computer, not from other devices on your network.
+- The editor only accepts connections from the computer it runs on, never from other devices, your network or the internet.
 - The only outside downloads are fonts from Google Fonts. None of your content is sent with them.
 - Your site only goes online when you upload it yourself (see Publishing).
 - Photos are saved without their hidden photo data (camera details and GPS location), so a published picture never reveals where it was taken.
@@ -147,7 +147,7 @@ Everything you do in the editor is saved in the `data` folder inside your own co
 
 Axifolio uses no outside services, so there are **no API keys** to set up.
 
-- The default password `admin123` only works on your own computer. An online copy refuses to sign in until you set `ADMIN_PASSWORD` (or change the password locally and keep `data/config.json`).
+- The editor and its API only answer the computer Axifolio runs on. Requests from other devices, or forwarded by a host or proxy, get "page not found". Change the test password `admin123` in Settings anyway.
 - After 10 wrong passwords in 15 minutes (100 across everyone), sign-in pauses.
 - Passwords are at least 10 characters and stored hashed (scrypt) in `data/config.json`, never in plain text. Changing it signs out every other browser.
 - The session cookie is HttpOnly, SameSite=Strict, and Secure over HTTPS. You're signed out after **30 minutes without activity** (12 hours at most). Unsaved changes stay in the open tab: sign in again and click Save.
@@ -155,7 +155,7 @@ Axifolio uses no outside services, so there are **no API keys** to set up.
 - **Uploads are checked:** a file must really be the type its name says (a renamed program or web page is refused), and SVGs with scripts or embedded pages are refused.
 - A downloaded site contains only the finished pages, never the editor, password or backups.
 - Anything you hide in the editor (a whole section, or one item) is left out of the published site completely, so visitors can't find it in the page's files either.
-- Visitors can't edit anything. With **Download my website** there is no editor online at all. The editor never answers at `/admin`. It lives at a private address: the app window opens it for you, and online you choose it with `ADMIN_PATH`. Until a browser has opened that address, even the sign-in endpoint answers "not found".
+- Visitors can't edit anything. With **Download my website** there is no editor online at all. The editor never answers at `/admin`. It lives at a private address that the app window opens for you (or a fixed one you choose with `ADMIN_PATH`). Until a browser has opened that address, even the sign-in endpoint answers "not found".
 
 Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
@@ -194,8 +194,6 @@ Field types available in the editor: `text`, `email`, `number`, `slug`, `textare
 **Add a font:** add any [Google Fonts](https://fonts.google.com) family name to `FONTS` in `public/admin/admin.js`.
 
 **Add a design style:** copy the Swiss block in `public/css/themes.css`, rename it, and add a matching entry to `STYLES` in `public/admin/admin.js`.
-
-**More typography controls:** `site.js` already supports letter spacing, label, menu and button styling (see `applyTheme`). Add fields for them to `TYPE_FIELDS` in `admin.js` to show them in the editor.
 
 ## Credits and trademarks
 

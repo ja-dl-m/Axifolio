@@ -154,8 +154,6 @@
   // ---- typography ----
   const WEIGHTS = [['300', 'Light'], ['400', 'Regular'], ['500', 'Medium'], ['600', 'Semibold'], ['700', 'Bold'], ['800', 'Extra bold']];
   const TYPE_FIELDS = [
-    // More typography keys (letter spacing, label/menu/button styling…) are supported by js/site.js:
-    // see TYPE_KEYS below and applyTheme() there. Add fields here to expose them in the editor.
     { type: 'group', label: 'Headings', desc: 'Page title, section titles and card titles.', fields: [
       { type: 'row', fields: [{ key: 'headingFont', label: 'Font', type: 'font' }, { key: 'headingWeight', label: 'Weight', type: 'select', options: WEIGHTS, default: '600', hint: 'Some fonts only come in one weight.' }] },
       { key: 'headingScale', label: 'Size', type: 'range', min: 70, max: 150, step: 5, unit: '%', default: 100, optional: true },
@@ -166,7 +164,7 @@
       { key: 'lineHeight', label: 'Line height', type: 'range', min: 1.3, max: 2.1, step: 0.05, unit: '×', default: 1.65, optional: true, hint: 'At least 1.5× is easiest to read.' },
     ] },
   ];
-  const TYPE_KEYS = ['headingWeight', 'headingScale', 'headingTracking', 'headingLineHeight', 'headingCase', 'baseSize', 'lineHeight', 'paraSpacing', 'textWidth', 'labelCase', 'labelSize', 'labelTracking', 'navSize', 'navCase', 'navTracking', 'buttonWeight', 'buttonCase', 'buttonTracking'];
+  const TYPE_KEYS = ['headingWeight', 'headingScale', 'headingTracking', 'headingCase', 'baseSize', 'lineHeight', 'labelCase', 'labelSize', 'labelTracking', 'buttonWeight', 'buttonCase', 'buttonTracking'];
 
   // ---- per-section tabs ----
   const SETTINGS_FIELDS = [
@@ -1057,9 +1055,7 @@
           } }, '⇧ Import JSON'))),
       el('div', { class: 'card-block' }, el('h3', {}, 'Restore a backup'), el('p', { class: 'muted small' }, 'Loads a backup into the editor. Nothing changes on the live site until you Save.'), backups),
       el('div', { class: 'card-block' }, el('h3', {}, 'Where your work is saved'),
-        el('p', { class: 'muted small' }, /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-          ? 'On this computer only, in your data folder (the app window shows it under “Your content”; click it to open the folder). It holds your text (content.json), pictures and files (uploads), these backups, and your scrambled password (config.json). Copy that folder to back up your work or move it to another computer.'
-          : 'In the data folder on your host (DATA_DIR): your text, uploads, these backups and your scrambled password.')),
+        el('p', { class: 'muted small' }, 'On this computer only, in your data folder (the app window shows it under “Your content”; click it to open the folder). It holds your text (content.json), pictures and files (uploads), these backups, and your scrambled password (config.json). Copy that folder to back up your work or move it to another computer.')),
       el('div', { class: 'card-block' }, el('h3', {}, 'Put your site online'),
         el('p', { class: 'muted small' }, 'Download your finished site and upload it to a free host. Anything you hid is left out, and the editor and your password are never included. '), el('button', { type: 'button', class: 'link-btn', onclick: () => select({ kind: 'hosting' }) }, 'Open Publish'))));
     try {
@@ -1101,7 +1097,7 @@
         el('p', { class: 'muted small' }, 'Once it’s online, copy your address into Site & SEO → Your site’s web address, then download and upload once more. Then every app shows your preview picture when your link is shared, and search engines get a map of your site.')),
       el('div', { class: 'card-block' },
         el('h3', {}, '3. Update later'),
-        el('p', { class: 'muted small' }, 'Edit here, Save, download again and upload the new files to the same place. See the README for running the editor online.'))));
+        el('p', { class: 'muted small' }, 'Edit here, Save, download again and upload the new files to the same place. (Editing straight on your live site is part of Axifolio Pro.)'))));
   }
 
   // ================= get started checklist =================
@@ -1121,7 +1117,7 @@
     const lookChanged = (t.style || 'classic') !== 'classic' || (t.palette || 'paper') !== 'paper' || (t.accent && t.accent.toLowerCase() !== '#3b5bdb');
     return [
       { id: 'password', title: 'Set your own password', go: 'settings', goText: 'Open Settings', done: !usingDefault,
-        text: 'The test password admin123 only works on this computer. Your own password keeps the editor yours once your site is online.' },
+        text: 'admin123 is the same test password in every copy of Axifolio. Your own password keeps the editor yours, even when others use this computer.' },
       { id: 'profile', title: 'Add your name, photo, email and résumé', go: 'profile', goText: 'Open Profile',
         done: !!p.name && p.name !== 'Your Name' && !!p.avatar && !isSample(p.avatar) && !!p.email && p.email !== 'you@example.com' && !isSample(p.resume),
         text: 'Used all over your site. Remove the sample résumé if you don’t want one.' },
@@ -1415,8 +1411,6 @@
     usingDefault = !!s.usingDefault;
     const hint = $('#login-hint');
     hint.hidden = !usingDefault;
-    // Online copy with no password of its own: the default doesn't work there, so say what to do instead.
-    if (s.needsPassword) hint.replaceChildren('This online copy has no password yet. Set the ', el('code', {}, 'ADMIN_PASSWORD'), ' variable in your host’s settings, restart it, and sign in with that password.');
     return s;
   });
   checkSession().then((s) => (s.authed ? boot().then(warnDefault) : showLogin())).catch(showLogin);

@@ -16,9 +16,9 @@ First release.
 - **Menu links land on their section**, even while pictures are still loading, and a shared link like `yoursite.com/#contact` opens at that section.
 - **Web-sized photos:** uploaded photos are shrunk to at most 2400 px and saved again, which keeps the site fast and removes hidden photo data such as GPS location.
 - **Windows app window:** an on/off switch, **Open editor** and **View site** buttons, status, addresses and your content folder.
-- **Privacy:** everything stays in the `data` folder on your computer. No accounts, tracking or update checks. While running on your computer, only that computer can connect.
+- **Privacy:** everything stays in the `data` folder on your computer. No accounts, tracking or update checks. The editor only opens on the computer Axifolio runs on; online, only the site is served (editing your live site is part of Axifolio Pro).
 - **Security:**
-  - The editor lives at a private address (never `/admin`); online you choose it with `ADMIN_PATH`.
+  - The editor lives at a private address (never `/admin`), or a fixed one you choose with `ADMIN_PATH`.
   - Passwords are hashed (scrypt) and at least 10 characters.
   - Sign-in is rate-limited, and you're signed out after 30 minutes without activity.
   - A Content-Security-Policy is in place, and uploads are checked against their file type.

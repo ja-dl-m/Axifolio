@@ -1,5 +1,6 @@
 // Axifolio server — zero dependencies (Node 18+).
 // Serves the public site, the editor (at a private address, see ADMIN_PATH), and a small JSON API for content + media.
+// The editor and the API only answer requests from this computer. Editing online is part of Axifolio Pro.
 //   node server.js          start the server
 //   node server.js --open   …and open the editor in the browser (used by the "Start Axifolio" files)
 if (Number(process.versions.node.split('.')[0]) < 18) {
@@ -25,10 +26,10 @@ const CONFIG = path.join(DATA, 'config.json');
 const PORT = Number(process.env.PORT) || 3000;
 // Started on a computer (Start files / app window): only that computer can connect, so nothing is
 // reachable from the local network and Windows doesn't ask about the firewall.
-// Plain `npm start` (online hosting) listens on every network interface, as hosts need.
+// Plain `npm start` (online hosting) listens on every network interface, as hosts need; online it serves the site only.
 const HOST = process.env.HOST || (process.argv.includes('--open') ? '127.0.0.1' : '');
 // The editor never lives at /admin (that always shows "page not found"). It is at ADMIN_PATH, a secret
-// word you choose (e.g. ADMIN_PATH=studio-7k2q, for online hosting), or else at a new random address on
+// word you choose (e.g. ADMIN_PATH=studio-7k2q, for a fixed address), or else at a new random address on
 // every start. The Windows app window and the Start files open it for you; the address is also printed below.
 let ADMIN_PATH_CHOSEN = false;
 const ADMIN_PATH = (() => {
@@ -63,7 +64,6 @@ if (!fs.existsSync(CONTENT)) {
 
 // ---- admin password -------------------------------------------------------
 // Priority: ADMIN_PASSWORD env var > data/config.json passwordHash > default "admin123".
-// The default password only works from this computer (localhost): an online copy must set its own.
 function hash(pw, salt) { return crypto.scryptSync(String(pw), salt, 32).toString('hex'); }
 function loadConfig() { try { return JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch { return {}; } }
 const usingDefaultPassword = () => !process.env.ADMIN_PASSWORD && !loadConfig().passwordHash;
@@ -212,19 +212,14 @@ async function api(req, res, url) {
   const p = url.pathname;
   const m = req.method;
 
-  // usingDefault: still on the built-in test password (shown as a warning so it gets changed before going live)
-  // needsPassword: an online copy that still has no password of its own (sign-in is refused until one is set)
+  // usingDefault: still on the built-in test password (shown as a warning so it gets changed)
   if (p === '/api/session' && m === 'GET') {
-    const usingDefault = usingDefaultPassword();
-    return json(res, 200, { authed: isAuthed(req), usingDefault, needsPassword: usingDefault && !isLocalRequest(req) });
+    return json(res, 200, { authed: isAuthed(req), usingDefault: usingDefaultPassword() });
   }
 
   if (p === '/api/login' && m === 'POST') {
     const wait = loginBlocked(req);
     if (wait) return json(res, 429, { error: `Too many wrong passwords. Try again in ${wait} minute${wait > 1 ? 's' : ''}.` });
-    if (usingDefaultPassword() && !isLocalRequest(req)) {
-      return json(res, 403, { error: 'This online copy has no password yet. Set the ADMIN_PASSWORD variable on your host, then restart it (see the README).' });
-    }
     const body = await readJson(req, 10000);
     if (!checkPassword(body.password || '', req)) {
       recordFailure(req);
@@ -253,7 +248,7 @@ async function api(req, res, url) {
   }
 
   if (p === '/api/password' && m === 'POST') {
-    if (process.env.ADMIN_PASSWORD) return json(res, 400, { error: 'This copy’s password comes from the ADMIN_PASSWORD setting on your host. Change it there and restart.' });
+    if (process.env.ADMIN_PASSWORD) return json(res, 400, { error: 'This copy’s password comes from the ADMIN_PASSWORD setting. Change it there and restart.' });
     const wait = loginBlocked(req);
     if (wait) return json(res, 429, { error: `Too many wrong passwords. Try again in ${wait} minute${wait > 1 ? 's' : ''}.` });
     const { current, next } = await readJson(req, 10000);
@@ -400,8 +395,12 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN'); // no framing by other sites (the editor's own preview is same-origin)
-  if (url.pathname.startsWith(ADMIN_PATH) || url.pathname.startsWith('/api/')) res.setHeader('X-Robots-Tag', 'noindex');
+  const editorReq = url.pathname === ADMIN_PATH || url.pathname.startsWith(ADMIN_PATH + '/') || url.pathname.startsWith('/api/');
+  if (editorReq) res.setHeader('X-Robots-Tag', 'noindex');
   try {
+    // The editor and the API only answer this computer. Online, only the site is served
+    // (editing online is an Axifolio Pro feature).
+    if (editorReq && !isLocalRequest(req)) return notFound(req, res);
     if (url.pathname.startsWith('/api/')) {
       if (!safeEq(getCookie(req, EDITOR_COOKIE) || '', EDITOR_KEY)) return notFound(req, res);
       return await api(req, res, url);
@@ -445,5 +444,6 @@ server.listen(...listenArgs, () => {
   console.log(`  Site:       http://localhost:${PORT}/`);
   console.log(`  Editor:     http://localhost:${PORT}${ADMIN_PATH}/`);
   console.log(`  Data dir:   ${DATA}`);
-  if (usingDefaultPassword()) console.log('  Password:   admin123 - works on this computer only (change it in the editor > Settings).\n              Online, set the ADMIN_PASSWORD variable instead.\n');
+  if (usingDefaultPassword()) console.log('  Password:   admin123 (change it in the editor > Settings).');
+  console.log('  The editor only opens on this computer. Online, only the site is served.\n');
 });

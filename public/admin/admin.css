@@ -259,7 +259,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .img-add { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
 
 /* lists */
-.list { display: grid; gap: 6px; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } /* long titles shorten instead of widening the panel */
 .li { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow-sm); }
 .li.open { box-shadow: 0 4px 16px -8px rgb(0 0 0 / .15); }
 .li.is-hidden .li-title { opacity: .45; text-decoration: line-through; }
