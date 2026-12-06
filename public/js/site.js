@@ -342,6 +342,45 @@
   }
 
   // ---------- interactions ----------
+  // Scrolls to a section (smoothly, below the top menu: see scroll-padding in site.css). Pictures
+  // that load on the way can push the section further down, so it checks where the section ended
+  // up and scrolls again, a few times at most. Stops as soon as the visitor scrolls themselves.
+  let scrollRun = 0;
+  function scrollToSection(target) {
+    const run = ++scrollRun;
+    let tries = 0;
+    const stop = () => { scrollRun++; };
+    const opts = { passive: true, once: true };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, stop, opts));
+    const settled = () => {
+      if (run !== scrollRun || !document.contains(target)) return;
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const off = target.getBoundingClientRect().top - pad;
+      const atBottom = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 2;
+      if (Math.abs(off) <= 4 || (off > 0 && atBottom) || ++tries > 5) return;
+      target.scrollIntoView({ block: 'start' }); wait();
+    };
+    // 'scrollend' where the browser has it; otherwise wait until the page stops moving.
+    const wait = () => {
+      if ('onscrollend' in window) {
+        const t = setTimeout(settled, 1500);
+        window.addEventListener('scrollend', () => { clearTimeout(t); setTimeout(settled, 120); }, { once: true });
+      } else {
+        let y = -1; const poll = () => { if (run !== scrollRun) return; if (window.scrollY === y) settled(); else { y = window.scrollY; setTimeout(poll, 150); } }; setTimeout(poll, 150);
+      }
+    };
+    target.scrollIntoView({ block: 'start' });
+    wait();
+  }
+  // Opened with a section in the address (yoursite.com/#contact): the page is drawn after it loads,
+  // too late for the browser's own jump, so scroll there now.
+  function openFromHash() {
+    if (isPreview || !location.hash) return;
+    let id = location.hash.slice(1); try { id = decodeURIComponent(id); } catch { /* keep as is */ }
+    const target = id && document.getElementById(id);
+    if (target) requestAnimationFrame(() => scrollToSection(target));
+  }
+
   function on(el, ev, fn, opts) { el.addEventListener(ev, fn, opts); cleanup.push(() => el.removeEventListener(ev, fn, opts)); }
 
   function wire() {
@@ -428,6 +467,20 @@
     const modal = app.querySelector('#modal');
     // Close buttons, including ones inside content added later (e.g. the PDF viewer's bar).
     on(modal, 'click', (e) => { if (e.target.closest('[data-close]')) closeModal(); });
+
+    // Links within the page (#work, #contact…): scroll there in a way that still lands on the section
+    // when pictures load on the way (see scrollToSection).
+    on(app, 'click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || modal.contains(a) || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      let id = a.getAttribute('href').slice(1); try { id = decodeURIComponent(id); } catch { /* keep as is */ }
+      const target = document.getElementById(id || 'top');
+      if (!target) return;
+      e.preventDefault();
+      try { history.pushState(null, '', location.pathname + location.search + (id ? '#' + encodeURIComponent(id) : '')); } catch { /* file:// */ }
+      scrollToSection(target);
+      if (a.classList.contains('skip')) { if (!target.hasAttribute('tabindex')) target.tabIndex = -1; target.focus({ preventScroll: true }); }
+    });
 
     // Links to PDFs (résumé, case studies…) open in an in-page viewer with a Close button,
     // instead of leaving the site. Ctrl/Cmd/Shift-click still opens them the normal way.
@@ -593,6 +646,6 @@
 
   fetch('content.json?v=' + Date.now(), { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('content.json not found'); return r.json(); })
-    .then((data) => { if (!content) { content = data; render(); } if (isPreview) parent.postMessage({ type: 'axf-ready' }, location.origin); })
+    .then((data) => { if (!content) { content = data; render(); openFromHash(); } if (isPreview) parent.postMessage({ type: 'axf-ready' }, location.origin); })
     .catch((err) => { app.innerHTML = `<div class="boot">Could not load content: ${esc(err.message)}</div>`; });
 })();

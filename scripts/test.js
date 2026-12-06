@@ -105,7 +105,9 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
     const robots = await (await req('/robots.txt')).text();
     ok('live robots.txt never names the editor', !robots.includes('test-editor') && robots.includes('Sitemap:'));
     ok('live sitemap.xml', (await req('/sitemap.xml')).status === 200);
-    ok('site has the light/dark switch', (await (await req('/js/site.js')).text()).includes('mode-toggle'));
+    const siteJs = await (await req('/js/site.js')).text();
+    ok('site has the light/dark switch', siteJs.includes('mode-toggle'));
+    ok('menu links and #section addresses land on their section', siteJs.includes('scrollToSection') && siteJs.includes('openFromHash()'));
     const editorJs = await (await req('/test-editor/admin.js')).text();
     ok('editor has the Get started checklist', editorJs.includes('renderStartPanel') && editorJs.includes("'altpalette'"));
   } catch (e) { ok('test run', false, e.message); }
