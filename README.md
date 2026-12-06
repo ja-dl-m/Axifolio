@@ -83,11 +83,11 @@ To reset to the sample content: `npm run seed -- --force`
 | Area | What's in it |
 |---|---|
 | **Profile** | Name, role, tagline, photo, email, phone, location, availability badge, résumé (PDF) and social links, picked from a searchable list of networks |
-| **Site & SEO** | Tab title and description (`{name}` is filled in for you), logo, favicon, footer text, menu options, site language |
+| **Site & SEO** | Tab title and description (`{name}` is filled in for you), link preview image, your site's web address, logo, favicon, footer text, menu options, site language |
 | **Theme & style** | 2 design styles (Classic, Swiss Minimal), 4 palettes + custom colors, accent color, readability (contrast) check, corner roundness, content width, spacing, animations |
 | **Text & fonts** | Heading and body fonts, heading weight and size, body text size and line height |
 | **Sections** | Add, delete, reorder (drag), hide and duplicate. 8 types: Hero, About, Projects, Experience, Education, Skills, Text, Contact |
-| **Media library** | Upload by click or drag and drop (images, PDFs, mp4/webm), see which files are in use, delete |
+| **Media library** | Upload by click or drag and drop (images, PDFs, mp4/webm), see which files are in use, delete. Photos are made web-sized automatically (at most 2400 px, so the site stays fast on phones), which also removes hidden photo data such as GPS location |
 | **Backups & data** | Automatic backup on every save (the last 30 are kept), restore, export or import everything as JSON, and where your work is saved on this computer |
 | **Publish** | Download the finished site as a .zip (hidden sections and items are left out), with links to free hosts |
 | **Settings** | Change your password (strength meter, *Suggest a strong password*), keyboard shortcuts, sign out |
@@ -104,6 +104,16 @@ Text stays at least 15px and grows with the visitor's browser text size. Menus a
 
 - **Static host (free, easiest):** in the editor open **Publish** → **Download my website**, or run `npm run export` to write the same files to `dist/`. Upload them to [Netlify Drop](https://app.netlify.com/drop), [Cloudflare Pages](https://dash.cloudflare.com) or [GitHub Pages](https://pages.github.com). To update, edit locally, download again and re-upload. The editor is not included.
 - **Live editing online:** deploy the whole folder to any Node host with `npm start`. The site and the editor run as one service. Set `ADMIN_PASSWORD` and a secret `ADMIN_PATH`, and point `DATA_DIR` at persistent storage, because most hosts wipe app files on every redeploy.
+
+### Link previews and search engines
+
+When someone shares your link on LinkedIn, WhatsApp, Slack, Facebook or X, they see your name, description and a picture. **Download my website** writes these into the page itself, because those apps don't run the site's JavaScript. Set them under **Site & SEO**:
+
+- **Browser tab title** and **Meta description**: the preview's title and text.
+- **Link preview image**: the picture (a JPG or PNG, best at 1200 × 630). Empty = your profile photo.
+- **Your site's web address**: add it once your site is online, then download and upload once more. Some apps (LinkedIn, Facebook) only show the picture with the full address, and the download then also includes a `sitemap.xml` for search engines.
+
+The download also includes a `404.html` page for addresses that don't exist (all three free hosts use it automatically) and a `robots.txt`. Neither ever mentions the editor's address.
 
 ### Settings (environment variables)
 

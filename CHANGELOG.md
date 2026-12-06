@@ -8,6 +8,8 @@ First release.
 
 - **Editor:** visual editor with a live preview. It covers 8 section types, 2 design styles, 4 palettes plus custom colors, fonts and text sizes, a media library, automatic backups (last 30), JSON export and import, and undo/redo.
 - **Publishing:** **Download my website** (.zip) for any free static host, plus `npm run export`. Anything you hide is left out of the published site.
+- **Link previews and search engines:** the published page has your real title, description and preview picture built in, so shared links look right on LinkedIn, WhatsApp, Slack, Facebook and X. It also includes a short text version for search engines and visitors without JavaScript, a 404 page, robots.txt and, once you add your site's address, a sitemap.
+- **Web-sized photos:** uploaded photos are shrunk to at most 2400 px and saved again, which keeps the site fast and removes hidden photo data such as GPS location.
 - **Windows app window:** an on/off switch, **Open editor** and **View site** buttons, status, addresses and your content folder.
 - **Privacy:** everything stays in the `data` folder on your computer. No accounts, tracking or update checks. While running on your computer, only that computer can connect.
 - **Security:**

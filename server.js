@@ -342,6 +342,7 @@ async function serveStatic(req, res, url) {
   let editorPage = false;
   if (p.startsWith(ADMIN_PATH + '/')) { p = '/admin/' + p.slice(ADMIN_PATH.length + 1); editorPage = p === '/admin/' || p === '/admin/index.html'; }
   if (p.endsWith('/')) p += 'index.html';
+  if (!editorPage && (p === '/index.html' || p === '/robots.txt' || p === '/sitemap.xml')) return sendSiteFile(req, res, p);
   let file;
   if (p.startsWith('/uploads/')) {
     file = path.join(UPLOADS, path.basename(p));
@@ -367,6 +368,21 @@ async function serveStatic(req, res, url) {
   } catch {
     notFound(req, res);
   }
+}
+
+// The site page with its real title, description and link-preview tags filled in (the same as
+// "Download my website" writes), plus robots.txt and sitemap.xml. Uses the address set in
+// Site & SEO, or else the address this server was reached at.
+async function sendSiteFile(req, res, p) {
+  const site = require('./scripts/static-site');
+  let content = { profile: {}, site: {}, sections: [] };
+  try { content = site.publicContent(JSON.parse((await fsp.readFile(CONTENT, 'utf8')).replace(/^\uFEFF/, ''))); } catch { /* no content yet */ }
+  const host = String(req.headers.host || '').replace(/[^\w.:[\]-]/g, '');
+  const base = site.siteAddress(content) || (host ? `${isHttps(req) ? 'https' : 'http'}://${host}` : '');
+  if (p === '/robots.txt') return send(res, 200, site.robotsTxt(base), 'text/plain; charset=utf-8', { 'Cache-Control': 'no-cache' });
+  if (p === '/sitemap.xml') return base ? send(res, 200, site.sitemapXml(base, content.updatedAt), 'application/xml; charset=utf-8', { 'Cache-Control': 'no-cache' }) : notFound(req, res);
+  const html = site.renderIndexHtml(await fsp.readFile(path.join(PUBLIC, 'index.html'), 'utf8'), content, base);
+  send(res, 200, req.method === 'HEAD' ? '' : html, MIME['.html'], { 'Cache-Control': 'no-cache', 'Content-Security-Policy': CSP_SITE });
 }
 
 function notFound(req, res) {

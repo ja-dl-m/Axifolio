@@ -109,6 +109,8 @@
   const SITE_FIELDS = [
     { key: 'title', label: 'Browser tab title', type: 'text', hint: 'Also used by search engines. {name} is replaced by your name.' },
     { key: 'description', label: 'Meta description', type: 'textarea', rows: 2, hint: 'One or two sentences shown in search results and link previews. {name} works here too.' },
+    { key: 'shareImage', label: 'Link preview image', type: 'image', hint: 'Shown when someone shares your link on LinkedIn, WhatsApp, Slack and others. Use a JPG or PNG, best at 1200 × 630. Empty = your profile photo.' },
+    { key: 'url', label: 'Your site’s web address', type: 'text', placeholder: 'https://your-name.netlify.app', hint: 'Add it once your site is online, then download and upload your site once more. Then every app shows your preview picture, and search engines get a map of your site (sitemap).' },
     { type: 'row', fields: [{ key: 'brandText', label: 'Menu brand text', type: 'text', hint: 'Defaults to your name' }, { key: 'resumeLabel', label: 'Résumé button label', type: 'text' }] },
     { type: 'row', fields: [{ key: 'logo', label: 'Logo (replaces brand text)', type: 'image' }, { key: 'favicon', label: 'Favicon', type: 'image' }] },
     { key: 'footerText', label: 'Footer text', type: 'text', hint: 'Use {year} and {name} as placeholders. Markdown links work.' },
@@ -377,9 +379,39 @@
   });
 
   // ================= media =================
+  // Photos are made web-sized before they are uploaded: at most 2400 px on the long side, saved again
+  // as JPEG (or PNG/WebP when they have see-through parts). That keeps the site fast on phones, and
+  // removes hidden photo data such as the GPS location where a phone photo was taken.
+  // GIFs (animation), SVGs and AVIFs are uploaded as they are.
+  const SHRINK_MAX = 2400;
+  async function shrinkImage(file) {
+    const type = (file.type || '').toLowerCase();
+    if (!/^image\/(jpeg|png|webp)$/.test(type) || typeof createImageBitmap !== 'function') return file;
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { return file; }
+    const scale = Math.min(1, SHRINK_MAX / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bmp, 0, 0, w, h); bmp.close?.();
+    let outType = 'image/jpeg';
+    if (type !== 'image/jpeg') {
+      const px = ctx.getImageData(0, 0, w, h).data;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 255) { outType = type; break; }
+    }
+    if (outType === 'image/png' && scale === 1) return file; // a see-through PNG that's already small enough
+    const blob = await new Promise((r) => canvas.toBlob(r, outType, 0.85));
+    if (!blob) return file;
+    // A JPEG is always saved again (that removes its location data); others only when it helps.
+    if (type !== 'image/jpeg' && blob.size >= file.size) return file;
+    const ext = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' }[outType];
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + ext, { type: outType });
+  }
   async function uploadFile(file) {
+    const before = file.size;
+    file = await shrinkImage(file);
     const res = await api('/api/media?name=' + encodeURIComponent(file.name), { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
-    toast(`Uploaded ${res.name}`, 'ok');
+    toast(file.size < before * 0.9 ? `Uploaded ${res.name}, made web-sized: ${fmtSize(before)} → ${fmtSize(file.size)}` : `Uploaded ${res.name}`, 'ok');
     return res.url;
   }
   async function uploadMany(files) {
@@ -1043,7 +1075,8 @@
         el('ul', { class: 'host-list' },
           el('li', {}, link('https://app.netlify.com/drop', 'Netlify Drop'), ' — unzip it and drag the folder onto the page.'),
           el('li', {}, link('https://dash.cloudflare.com', 'Cloudflare Pages'), ' — Workers & Pages → Create → Pages → Upload assets, then upload the .zip.'),
-          el('li', {}, link('https://pages.github.com', 'GitHub Pages'), ' — upload the unzipped files to a repository and turn on Pages.'))),
+          el('li', {}, link('https://pages.github.com', 'GitHub Pages'), ' — upload the unzipped files to a repository and turn on Pages.')),
+        el('p', { class: 'muted small' }, 'Once it’s online, copy your address into Site & SEO → Your site’s web address, then download and upload once more. Then every app shows your preview picture when your link is shared, and search engines get a map of your site.')),
       el('div', { class: 'card-block' },
         el('h3', {}, '3. Update later'),
         el('p', { class: 'muted small' }, 'Edit here, Save, download again and upload the new files to the same place. See the README for running the editor online.'))));
