@@ -37,6 +37,8 @@ Your browser opens the editor.
 - **Windows:** the Axifolio window opens. It shows whether the editor is running, its addresses and your content folder, with an **on/off switch** and **Open editor** / **View site** buttons. Keep it open while you work; when you're done, save your work and close it.
 - **Mac:** a small window opens. **Keep it open while you work**, and close it when you're done.
 
+> **Mac users:** the Mac start file hasn't been tested on a Mac yet. If it doesn't work, open Terminal in the Axifolio folder and run `node server.js --open`, and please [open an issue](https://github.com/ja-dl-m/Axifolio/issues) so it can be fixed.
+
 ### 4. Sign in and edit
 
 Sign in with the password **`admin123`**. It only works on your own computer. Then:
