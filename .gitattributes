@@ -1,0 +1,16 @@
+# Normalize text files to LF; never touch binary files
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.woff2 binary
+# Start files: Windows batch needs CRLF, the Mac .command needs LF
+*.bat text eol=crlf
+*.command text eol=lf

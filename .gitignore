@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# runtime files: password hash and backups stay on your machine / the server volume
+data/config.json
+data/backups/
+*.tmp
+# local editor/tool settings
+.claude/

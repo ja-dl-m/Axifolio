@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Axifolio</title>
+  <link rel="icon" type="image/svg+xml" href="axifolio-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Login -->
+  <div id="login" class="login" hidden>
+    <form class="login-card" id="login-form">
+      <img class="logo-mark" src="axifolio-mark.svg" alt="" width="48" height="48">
+      <h1>Sign in to Axifolio</h1>
+      <p class="muted">Edit your portfolio and publish changes instantly.</p>
+      <div class="field"><label class="label" for="login-pw">Password</label><input type="password" id="login-pw" autocomplete="current-password" required autofocus></div>
+      <p class="error" id="login-error" hidden></p>
+      <button class="btn primary block" type="submit">Sign in</button>
+      <p class="muted small login-hint" id="login-hint" hidden>First time here? On this computer the default password is <code>admin123</code>. Change it under Settings.</p>
+      <a class="login-back muted small" href="/">← Back to the site</a>
+    </form>
+  </div>
+
+  <!-- Editor shell -->
+  <div id="shell" class="shell" hidden>
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="icon-btn only-mobile" id="menu-btn" aria-label="Menu">☰</button>
+        <a class="brand" href="/admin/" title="Axifolio"><img src="axifolio-mark.svg" alt="" width="26" height="26"><strong class="app-name">Axifolio</strong></a>
+        <span class="status" id="status">All changes saved</span>
+      </div>
+      <div class="tb-mid">
+        <button class="icon-btn" id="undo-btn" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button class="icon-btn" id="redo-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+        <div class="seg" id="device-seg" role="group" aria-label="Preview size">
+          <button data-device="desktop" class="on" title="Desktop">Desktop</button>
+          <button data-device="tablet" title="Tablet">Tablet</button>
+          <button data-device="mobile" title="Phone">Phone</button>
+        </div>
+        <button class="icon-btn" id="toggle-preview" title="Show / hide preview">◧</button>
+      </div>
+      <div class="tb-right">
+        <a class="btn ghost" href="/" target="_blank" rel="noopener">View site ↗</a>
+        <button class="btn primary" id="save-btn" title="Save (Ctrl+S)">Save</button>
+      </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+      <nav>
+        <p class="sb-title">General</p>
+        <button class="sb-item" data-kind="profile"><span class="ico">☺</span>Profile</button>
+        <button class="sb-item" data-kind="site"><span class="ico">⌂</span>Site &amp; SEO</button>
+        <button class="sb-item" data-kind="theme"><span class="ico">◐</span>Theme &amp; style</button>
+        <button class="sb-item" data-kind="type"><span class="ico">Aa</span>Text &amp; fonts</button>
+        <div class="sb-title row"><span>Sections</span><button class="mini-btn" id="add-section-btn">+ Add</button></div>
+        <ul class="sb-sections" id="sb-sections"></ul>
+        <p class="sb-title">Tools</p>
+        <button class="sb-item" data-kind="media"><span class="ico">▦</span>Media library</button>
+        <button class="sb-item" data-kind="data"><span class="ico">⇅</span>Backups &amp; data</button>
+        <button class="sb-item" data-kind="settings"><span class="ico">⚙</span>Settings</button>
+        <p class="sb-title">Go live</p>
+        <button class="sb-item" data-kind="hosting"><span class="ico">☁</span>Publish</button>
+      </nav>
+    </aside>
+
+    <main class="editor" id="editor"></main>
+
+    <section class="preview" id="preview">
+      <div class="preview-frame" id="preview-frame"><iframe id="preview-iframe" title="Live preview" src="/?preview=1"></iframe></div>
+    </section>
+  </div>
+
+  <div class="dialog" id="dialog" hidden>
+    <div class="dialog-backdrop" data-close></div>
+    <div class="dialog-panel" role="dialog" aria-modal="true">
+      <header class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-btn" data-close aria-label="Close">×</button></header>
+      <div class="dialog-body" id="dialog-body"></div>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/js/palettes.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

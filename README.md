@@ -1,0 +1,150 @@
+# Axifolio
+
+Axifolio is a free, open-source starter for a personal portfolio website with a built-in visual editor. Everything on the site is edited at `/admin`. Changes show in a live preview as you type and go live when you click **Save**.
+
+- **No dependencies, no build step.** You only need Node.js 18 or newer.
+- **Made to be changed.** Plain JavaScript and CSS, one file per job, with comments. Add your own sections, styles, palettes and fonts (see [Make it your own](#make-it-your-own)).
+- **Free to publish.** Download the finished site as a .zip and put it on any free static host.
+
+Licensed under the [MIT License](LICENSE).
+
+## Get started (no coding needed)
+
+It takes about 5 minutes the first time.
+
+### 1. Install Node.js (one time only)
+
+Axifolio runs on Node.js, a free program. Download the **LTS** version from [nodejs.org](https://nodejs.org/en/download) and install it with the default options. If you already have Node.js 18 or newer, skip this step.
+
+### 2. Download Axifolio
+
+On this GitHub page, click the green **Code** button → **Download ZIP**. Then unzip it:
+
+- **Windows:** right-click the file → **Extract All…** → **Extract**.
+- **Mac:** double-click the file.
+
+Move the unzipped folder somewhere you'll find it again, such as Documents.
+
+### 3. Start it
+
+Open the folder and double-click:
+
+- **Windows:** `Start Axifolio.bat`. If Windows shows "Windows protected your PC", click **More info** → **Run anyway**.
+- **Mac:** `Start Axifolio.command`. The first time, macOS may block it: right-click the file → **Open** → **Open**.
+
+A small window opens and your browser shows the editor. **Keep that window open while you work**, and close it when you're done.
+
+### 4. Sign in and edit
+
+Sign in with the password **`admin123`**. It only works on your own computer. Then:
+
+1. Go to **Settings** and set your own password.
+2. Replace the sample content (Your Name, Sample Banking App…) with your own, starting with **Profile**.
+3. Click **Save**. To see the site the way visitors will, click **View site**.
+4. When you're ready, open **Publish** at the bottom of the sidebar to download your site and put it online for free.
+
+Next time, just double-click the start file again. Everything you saved is kept in the `data` folder.
+
+### If something goes wrong
+
+- **"Node.js isn't installed":** do step 1, then double-click the start file again.
+- **"Port 3000 is already in use":** Axifolio is already running in another window. Use that one, or close it and start again.
+- **The browser didn't open:** go to http://localhost:3000/admin/ yourself.
+
+### For developers
+
+```powershell
+npm start
+```
+
+- Site: http://localhost:3000/
+- Editor: http://localhost:3000/admin/ (default password **`admin123`**, which works on this computer only)
+
+To reset to the sample content: `npm run seed -- --force`
+
+## What you can edit
+
+| Area | What's in it |
+|---|---|
+| **Profile** | Name, role, tagline, photo, email, phone, location, availability badge, résumé (PDF) and social links, picked from a searchable list of networks |
+| **Site & SEO** | Tab title and description (`{name}` is filled in for you), logo, favicon, footer text, menu options, site language |
+| **Theme & style** | 2 design styles (Classic, Swiss Minimal), 4 palettes + custom colors, accent color, readability (contrast) check, corner roundness, content width, spacing, animations |
+| **Text & fonts** | Heading and body fonts, heading weight and size, body text size and line height |
+| **Sections** | Add, delete, reorder (drag), hide and duplicate. 8 types: Hero, About, Projects, Experience, Education, Skills, Text, Contact |
+| **Media library** | Upload by click or drag and drop (images, PDFs, mp4/webm), see which files are in use, delete |
+| **Backups & data** | Automatic backup on every save (the last 30 are kept), restore, export or import everything as JSON |
+| **Publish** | Download the finished site as a .zip, with links to free hosts |
+
+Each section has a **Content** tab (its text, pictures and items; each item can be hidden on its own) and a **Settings** tab (menu label, anchor ID, background, width, show in menu).
+
+While you edit, the preview scrolls to the part you're working on and outlines it. Text boxes marked *markdown* support `**bold**`, `*italic*`, `[links](https://…)`, `- lists` and blank-line paragraphs.
+
+### Accessibility
+
+Text stays at least 15px and grows with the visitor's browser text size. Menus and dialogs work with the keyboard, tap targets are 44px, and there's skip-to-content, reduced-motion support and alt text fields for every picture.
+
+## Publishing
+
+- **Static host (free, easiest):** in the editor open **Publish** → **Download my website**, or run `npm run export` to write the same files to `dist/`. Upload them to [Netlify Drop](https://app.netlify.com/drop), [Cloudflare Pages](https://dash.cloudflare.com) or [GitHub Pages](https://pages.github.com). To update, edit locally, download again and re-upload. The editor is not included.
+- **Live editing online:** deploy the whole folder to any Node host with `npm start`. The site and the editor run as one service. Set `ADMIN_PASSWORD`, and point `DATA_DIR` at persistent storage, because most hosts wipe app files on every redeploy.
+
+### Settings (environment variables)
+
+| Variable | Default | What it does |
+|---|---|---|
+| `DATA_DIR` | `./data` | Folder for content, uploads, backups and password. If it is empty on startup, the sample content is added. |
+| `ADMIN_PASSWORD` | `admin123` (this computer only) | Editor password. When set, it overrides the password saved in Settings. **Required online** unless you bring a `config.json` with a changed password. |
+| `PORT` | `3000` | Port the server listens on. Most hosts set this for you. |
+
+## Security
+
+Axifolio uses no outside services, so there are **no API keys** to set up.
+
+- The default password `admin123` only works on your own computer. An online copy refuses to sign in until you set `ADMIN_PASSWORD` (or change the password locally and keep `data/config.json`).
+- After 10 wrong passwords in 15 minutes (100 across everyone), sign-in pauses.
+- Passwords are stored hashed (scrypt). The session cookie is HttpOnly, SameSite=Strict, and Secure over HTTPS. Sessions last 12 hours.
+- A downloaded site contains only the finished pages, never the editor, password or backups.
+
+## Make it your own
+
+Everything is plain files you can edit. Restart the server (close the window and start it again) after changing `server.js`; for everything else, just reload the page.
+
+```
+server.js                    Web server + API (login, save, uploads, backups, export)
+data/                        Everything that changes (see DATA_DIR)
+  content.json               All your site content (the editor writes this)
+  uploads/                   Uploaded files (served at /uploads/…)
+public/index.html            The public site page
+public/js/site.js            Renders content.json into the page (one function per section type)
+public/js/palettes.js        Color palettes (shared by the site and the editor)
+public/js/icons.js           Social network list and icons
+public/css/site.css          Site styles
+public/css/themes.css        Design styles (one block per style, switched by <html data-style>)
+public/admin/                The editor (admin.js, admin.css, index.html)
+scripts/generate-samples.js  Sample content and placeholder images
+scripts/static-site.js       Builds the downloadable static site
+```
+
+**Add a section type**
+
+1. In `public/admin/admin.js`, add an entry to `SECTION_TYPES` with its fields. The editor form is generated from it.
+2. In `public/js/site.js`, add a renderer with the same name to `SECTIONS`.
+3. Add its styles to `public/css/site.css`.
+
+Field types available in the editor: `text`, `email`, `number`, `textarea`, `markdown`, `select`, `segmented`, `toggle`, `range`, `color`, `palette`, `font`, `tags`, `image`, `file`, `images`, `list`, `row`, `group`, `picker`.
+
+**Add a color palette:** add one line to `public/js/palettes.js`. It shows up in the editor automatically.
+
+**Add a font:** add any [Google Fonts](https://fonts.google.com) family name to `FONTS` in `public/admin/admin.js`.
+
+**Add a design style:** copy the Swiss block in `public/css/themes.css`, rename it, and add a matching entry to `STYLES` in `public/admin/admin.js`.
+
+**More typography controls:** `site.js` already supports letter spacing, label, menu and button styling (see `applyTheme`). Add fields for them to `TYPE_FIELDS` in `admin.js` to show them in the editor.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). You can use, change and share Axifolio, including for commercial work. Keep the license notice in copies of the code.
