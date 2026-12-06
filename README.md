@@ -34,7 +34,7 @@ Open the folder and double-click:
 
 Your browser opens the editor.
 
-- **Windows:** Axifolio runs quietly in the background, with no window to keep open. When you're done, save your work and double-click `Stop Axifolio.bat`.
+- **Windows:** a small Axifolio window opens, showing whether it's running, with **Run / Stop**, **Open editor** and **View site** buttons. Keep it open while you work; when you're done, save your work and close it.
 - **Mac:** a small window opens. **Keep it open while you work**, and close it when you're done.
 
 ### 4. Sign in and edit
@@ -110,7 +110,7 @@ Axifolio uses no outside services, so there are **no API keys** to set up.
 
 ## Make it your own
 
-Everything is plain files you can edit. Restart the server (on Windows run `Stop Axifolio.bat`, then start it again) after changing `server.js`; for everything else, just reload the page.
+Everything is plain files you can edit. Restart the server (click **Stop**, then **Run**, in the Axifolio window) after changing `server.js`; for everything else, just reload the page.
 
 ```
 server.js                    Web server + API (login, save, uploads, backups, export)

@@ -14,3 +14,4 @@
 # Start files: Windows batch needs CRLF, the Mac .command needs LF
 *.bat text eol=crlf
 *.command text eol=lf
+*.ps1 text eol=crlf
