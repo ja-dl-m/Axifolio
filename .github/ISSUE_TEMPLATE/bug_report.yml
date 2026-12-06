@@ -1,0 +1,47 @@
+name: Something isn't working
+description: Report a bug in the editor, the site, the app window or a published site.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **don't** include your password, and remove anything private from screenshots.
+        Found a security problem? Don't post it here: see [SECURITY.md](https://github.com/ja-dl-m/Axifolio/blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open the editor
+        2. Click ...
+        3. See ...
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - The editor
+        - The site (on my computer)
+        - The published site (online)
+        - The Axifolio window (Windows)
+        - Starting it on a Mac
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      placeholder: "e.g. Windows 11, Chrome 131, Node.js 22, Axifolio 1.0.0"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or error messages
+      description: Text from the Axifolio window's log or the browser console helps a lot.

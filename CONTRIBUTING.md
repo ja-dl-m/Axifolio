@@ -1,6 +1,6 @@
 # Contributing to Axifolio
 
-Thanks for helping out! Axifolio is meant to stay a small, readable starter that anyone can fork and change.
+Thanks for helping out! Axifolio is meant to stay a small, readable starter that anyone can fork and change. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Ground rules
 
