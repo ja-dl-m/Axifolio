@@ -24,7 +24,8 @@ To reset the sample content: `npm run seed -- --force`
 1. Fork the repository and create a branch.
 2. Make your change and try it in the editor and on the site, on a wide window and a phone-sized one.
 3. Check that `node --check` passes for any JavaScript file you touched.
-4. Open a pull request that says what changed and why. Screenshots help for visual changes.
+4. Add a line under a new version heading in [CHANGELOG.md](CHANGELOG.md) if users will notice the change.
+5. Open a pull request that says what changed and why. Screenshots help for visual changes.
 
 ## Good first contributions
 
@@ -35,4 +36,4 @@ To reset the sample content: `npm run seed -- --force`
 
 ## Reporting a security issue
 
-Please don't open a public issue for security problems. Contact the maintainer through their GitHub profile instead.
+Please don't open a public issue for security problems. See [SECURITY.md](SECURITY.md) for how to report one privately.

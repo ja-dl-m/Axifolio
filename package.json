@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Axifolio: an open-source portfolio website starter with a built-in visual editor. Zero dependencies.",
+  "author": "ja-dl-m",
   "license": "MIT",
   "repository": {
     "type": "git",

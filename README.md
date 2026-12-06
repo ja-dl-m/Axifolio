@@ -166,9 +166,15 @@ Field types available in the editor: `text`, `email`, `number`, `slug`, `textare
 
 **More typography controls:** `site.js` already supports letter spacing, label, menu and button styling (see `applyTheme`). Add fields for them to `TYPE_FIELDS` in `admin.js` to show them in the editor.
 
+## Credits and trademarks
+
+- Fonts come from [Google Fonts](https://fonts.google.com) and are licensed by their authors, mostly under the [SIL Open Font License](https://openfontlicense.org). They are loaded when the page is viewed, not shipped with Axifolio.
+- All icons were drawn for Axifolio. Network names and logos (GitHub, LinkedIn…) belong to their owners and are only there so you can link to your own profiles.
+- Sample pictures and the sample résumé are generated placeholders. Replace them with your own.
+
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem privately, see [SECURITY.md](SECURITY.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

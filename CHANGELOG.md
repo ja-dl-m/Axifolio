@@ -1,0 +1,18 @@
+# Changelog
+
+Notable changes to Axifolio. To update, download the new version and copy your `data` folder into it.
+
+## 1.0.0 (2026-12)
+
+First release.
+
+- **Editor:** visual editor with a live preview. It covers 8 section types, 2 design styles, 4 palettes plus custom colors, fonts and text sizes, a media library, automatic backups (last 30), JSON export and import, and undo/redo.
+- **Publishing:** **Download my website** (.zip) for any free static host, plus `npm run export`. Anything you hide is left out of the published site.
+- **Windows app window:** an on/off switch, **Open editor** and **View site** buttons, status, addresses and your content folder.
+- **Privacy:** everything stays in the `data` folder on your computer. No accounts, tracking or update checks. While running on your computer, only that computer can connect.
+- **Security:**
+  - The editor lives at a private address (never `/admin`); online you choose it with `ADMIN_PATH`.
+  - Passwords are hashed (scrypt) and at least 10 characters.
+  - Sign-in is rate-limited, and you're signed out after 30 minutes without activity.
+  - A Content-Security-Policy is in place, and uploads are checked against their file type.
+- **Mac:** `Start Axifolio.command` is included but not yet tested on a Mac.
