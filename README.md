@@ -51,6 +51,15 @@ Sign in with the password **`admin123`**. It only works on your own computer. Th
 
 Next time, just double-click the start file again. Everything you saved is kept in the `data` folder.
 
+### Updating to a new version
+
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each version. To update:
+
+1. Close the Axifolio window (stop the editor).
+2. **Back up your `data` folder** (copy it somewhere safe). It holds all your content, pictures, backups and password.
+3. Download and unzip the new version, then copy your `data` folder into it, replacing the sample `data` folder.
+4. Double-click the start file in the new folder. Your site is exactly as you left it.
+
 ### If something goes wrong
 
 - **"Node.js isn't installed":** do step 1, then double-click the start file again.
@@ -130,6 +139,8 @@ Axifolio uses no outside services, so there are **no API keys** to set up.
 - Anything you hide in the editor (a whole section, or one item) is left out of the published site completely, so visitors can't find it in the page's files either.
 - Visitors can't edit anything. With **Download my website** there is no editor online at all. The editor never answers at `/admin`. It lives at a private address: the app window opens it for you, and online you choose it with `ADMIN_PATH`. Until a browser has opened that address, even the sign-in endpoint answers "not found".
 
+Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Make it your own
 
 Everything is plain files you can edit. Restart the server (flip the switch off and on in the Axifolio window) after changing `server.js`; for everything else, just reload the page.
@@ -174,7 +185,7 @@ Field types available in the editor: `text`, `email`, `number`, `slug`, `textare
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem privately, see [SECURITY.md](SECURITY.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Bugs and ideas go in [Issues](https://github.com/ja-dl-m/Axifolio/issues/new/choose). To report a security problem privately, see [SECURITY.md](SECURITY.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
