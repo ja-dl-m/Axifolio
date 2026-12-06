@@ -4,10 +4,24 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
+// The content visitors may see: hidden sections (visible: false) and hidden items (hidden: true)
+// are removed completely, so they can't be read from content.json on the live site either.
+function publicContent(data) {
+  const strip = (v) => {
+    if (Array.isArray(v)) return v.filter((x) => !(x && typeof x === 'object' && x.hidden === true)).map(strip);
+    if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = strip(x); return o; }
+    return v;
+  };
+  const out = strip(data);
+  if (Array.isArray(out.sections)) out.sections = out.sections.filter((s) => s && s.visible !== false);
+  return out;
+}
+
 // Returns [{ name: 'css/site.css', data: Buffer }, …] plus counts of uploads included / skipped.
 function collectStaticSite(publicDir, dataDir) {
-  const content = fs.readFileSync(path.join(dataDir, 'content.json'));
-  const text = content.toString('utf8');
+  const raw = JSON.parse(fs.readFileSync(path.join(dataDir, 'content.json'), 'utf8').replace(/^\uFEFF/, ''));
+  const text = JSON.stringify(publicContent(raw), null, 2);
+  const content = Buffer.from(text, 'utf8');
   const files = [];
   const walk = (dir, rel) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -80,4 +94,4 @@ function zip(files) {
   return Buffer.concat([...locals, cd, end]);
 }
 
-module.exports = { collectStaticSite, zip };
+module.exports = { collectStaticSite, publicContent, zip };

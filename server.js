@@ -27,6 +27,9 @@ const PORT = Number(process.env.PORT) || 3000;
 // reachable from the local network and Windows doesn't ask about the firewall.
 // Plain `npm start` (online hosting) listens on every network interface, as hosts need.
 const HOST = process.env.HOST || (process.argv.includes('--open') ? '127.0.0.1' : '');
+// Online, the editor can live at a secret address instead of /admin (e.g. ADMIN_PATH=studio-7k2q),
+// so visitors never find a sign-in page. /admin then shows "page not found".
+const ADMIN_PATH = '/' + String(process.env.ADMIN_PATH || 'admin').replace(/^\/+|\/+$/g, '');
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_BACKUPS = 30;
 
@@ -276,10 +279,16 @@ async function api(req, res, url) {
 async function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p === '/content.json') {
-    try { return send(res, 200, await fsp.readFile(CONTENT), MIME['.json'], { 'Cache-Control': 'no-store' }); }
-    catch { return json(res, 404, { error: 'No content yet. Run: npm run seed' }); }
+    let raw;
+    try { raw = await fsp.readFile(CONTENT); } catch { return json(res, 404, { error: 'No content yet. Run: npm run seed' }); }
+    // Signed in (the editor): everything. Visitors: only what is shown on the site.
+    if (isAuthed(req)) return send(res, 200, raw, MIME['.json'], { 'Cache-Control': 'no-store' });
+    const { publicContent } = require('./scripts/static-site');
+    return send(res, 200, JSON.stringify(publicContent(JSON.parse(raw.toString('utf8').replace(/^\uFEFF/, '')))), MIME['.json'], { 'Cache-Control': 'no-store' });
   }
-  if (p === '/admin') return send(res, 301, '', 'text/plain', { Location: '/admin/' });
+  if (ADMIN_PATH !== '/admin' && (p === '/admin' || p.startsWith('/admin/'))) return notFound(req, res);
+  if (p === ADMIN_PATH) return send(res, 301, '', 'text/plain', { Location: ADMIN_PATH + '/' });
+  if (p.startsWith(ADMIN_PATH + '/')) p = '/admin/' + p.slice(ADMIN_PATH.length + 1);
   if (p.endsWith('/')) p += 'index.html';
   let file;
   if (p.startsWith('/uploads/')) {
@@ -321,7 +330,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN'); // no framing by other sites (the editor's own preview is same-origin)
-  if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/')) res.setHeader('X-Robots-Tag', 'noindex');
+  if (url.pathname.startsWith(ADMIN_PATH) || url.pathname.startsWith('/api/')) res.setHeader('X-Robots-Tag', 'noindex');
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
@@ -343,8 +352,8 @@ function openBrowser(url) {
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.log(`\n  Port ${PORT} is already in use - Axifolio is probably already running.`);
-    console.log(`  Open http://localhost:${PORT}/admin/ in your browser, or close the other window first.\n`);
-    openBrowser(`http://localhost:${PORT}/admin/`);
+    console.log(`  Open http://localhost:${PORT}${ADMIN_PATH}/ in your browser, or close the other window first.\n`);
+    openBrowser(`http://localhost:${PORT}${ADMIN_PATH}/`);
     process.exit(1);
   }
   throw err;
@@ -352,11 +361,11 @@ server.on('error', (err) => {
 
 const listenArgs = HOST ? [PORT, HOST] : [PORT];
 server.listen(...listenArgs, () => {
-  openBrowser(`http://localhost:${PORT}/admin/`);
+  openBrowser(`http://localhost:${PORT}${ADMIN_PATH}/`);
   if (process.argv.includes('--open')) console.log('\n  Keep this window open while you edit. Close it to stop Axifolio.');
   console.log(`\n  Axifolio is running`);
   console.log(`  Site:       http://localhost:${PORT}/`);
-  console.log(`  Editor:     http://localhost:${PORT}/admin/`);
+  console.log(`  Editor:     http://localhost:${PORT}${ADMIN_PATH}/`);
   console.log(`  Data dir:   ${DATA}`);
   if (usingDefaultPassword()) console.log('  Password:   admin123 - works on this computer only (change it in the editor > Settings).\n              Online, set the ADMIN_PASSWORD variable instead.\n');
 });

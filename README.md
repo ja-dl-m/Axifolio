@@ -91,7 +91,7 @@ Text stays at least 15px and grows with the visitor's browser text size. Menus a
 ## Publishing
 
 - **Static host (free, easiest):** in the editor open **Publish** → **Download my website**, or run `npm run export` to write the same files to `dist/`. Upload them to [Netlify Drop](https://app.netlify.com/drop), [Cloudflare Pages](https://dash.cloudflare.com) or [GitHub Pages](https://pages.github.com). To update, edit locally, download again and re-upload. The editor is not included.
-- **Live editing online:** deploy the whole folder to any Node host with `npm start`. The site and the editor run as one service. Set `ADMIN_PASSWORD`, and point `DATA_DIR` at persistent storage, because most hosts wipe app files on every redeploy.
+- **Live editing online:** deploy the whole folder to any Node host with `npm start`. The site and the editor run as one service. Set `ADMIN_PASSWORD` and a secret `ADMIN_PATH`, and point `DATA_DIR` at persistent storage, because most hosts wipe app files on every redeploy.
 
 ### Settings (environment variables)
 
@@ -101,6 +101,7 @@ Text stays at least 15px and grows with the visitor's browser text size. Menus a
 | `ADMIN_PASSWORD` | `admin123` (this computer only) | Editor password. When set, it overrides the password saved in Settings. **Required online** unless you bring a `config.json` with a changed password. |
 | `PORT` | `3000` | Port the server listens on. Most hosts set this for you. |
 | `HOST` | this computer only with the Start files; all networks with `npm start` | Network address to listen on. Set `0.0.0.0` to reach a local copy from other devices. |
+| `ADMIN_PATH` | `admin` | Address of the editor. Online, set something only you know (e.g. `studio-7k2q`) and the editor moves to `https://<your-domain>/studio-7k2q/`; `/admin` then shows "page not found". |
 
 ## Your data stays on your computer
 
@@ -120,6 +121,8 @@ Axifolio uses no outside services, so there are **no API keys** to set up.
 - After 10 wrong passwords in 15 minutes (100 across everyone), sign-in pauses.
 - Passwords are stored hashed (scrypt). The session cookie is HttpOnly, SameSite=Strict, and Secure over HTTPS. Sessions last 12 hours.
 - A downloaded site contains only the finished pages, never the editor, password or backups.
+- Anything you hide in the editor (a whole section, or one item) is left out of the published site completely, so visitors can't find it in the page's files either.
+- Visitors can't edit anything. With **Download my website** there is no editor online at all. With live editing online, set `ADMIN_PATH` so the editor lives at a secret address and `/admin` shows "page not found".
 
 ## Make it your own
 
