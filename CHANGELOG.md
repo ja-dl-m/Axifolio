@@ -17,4 +17,5 @@ First release.
   - Passwords are hashed (scrypt) and at least 10 characters.
   - Sign-in is rate-limited, and you're signed out after 30 minutes without activity.
   - A Content-Security-Policy is in place, and uploads are checked against their file type.
+- **Developers:** `npm test` runs a full check of the site, editor, security and **Download my website** in a temporary data folder.
 - **Mac:** `Start Axifolio.command` is included but not yet tested on a Mac.

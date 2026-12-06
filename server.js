@@ -387,14 +387,11 @@ async function sendSiteFile(req, res, p) {
 
 function notFound(req, res) {
   if (!(req.headers.accept || '').includes('text/html')) return send(res, 404, 'Not found');
-  send(res, 404, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Page not found</title><style>
-:root{color-scheme:light dark;--bg:#fbfaf7;--text:#1d1d1f;--muted:#6b6b70;--accent:#5b5bd6}
-@media (prefers-color-scheme:dark){:root{--bg:#111317;--text:#e8eaee;--muted:#949bab;--accent:#8d8dfa}}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;padding:24px}
-h1{font-size:72px;margin:0;letter-spacing:-.04em;line-height:1}p{color:var(--muted);margin:12px 0 28px}
-a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 20px;border-radius:9px;font-weight:600}
-</style></head><body><main><h1>404</h1><p>This page doesn’t exist or has moved.</p><a href="/">Go to the homepage</a></main></body></html>`, MIME['.html']);
+  // The same page "Download my website" ships as 404.html, with the site's name on its button.
+  const site = require('./scripts/static-site');
+  let content = { profile: {}, site: {}, sections: [] };
+  try { content = site.publicContent(JSON.parse(fs.readFileSync(CONTENT, 'utf8').replace(/^\uFEFF/, ''))); } catch { /* no content yet */ }
+  send(res, 404, site.notFoundHtml(content), MIME['.html'], { 'Cache-Control': 'no-cache' });
 }
 
 const server = http.createServer(async (req, res) => {

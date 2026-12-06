@@ -78,6 +78,8 @@ npm start
 
 To reset to the sample content: `npm run seed -- --force`
 
+To check that everything works: `npm test`. It runs the site and editor with a temporary data folder (your own `data` is never touched) and checks sign-in, saving, hidden content, uploads, passwords and **Download my website**.
+
 ## What you can edit
 
 | Area | What's in it |
@@ -111,9 +113,11 @@ When someone shares your link on LinkedIn, WhatsApp, Slack, Facebook or X, they 
 
 - **Browser tab title** and **Meta description**: the preview's title and text.
 - **Link preview image**: the picture (a JPG or PNG, best at 1200 × 630). Empty = your profile photo.
-- **Your site's web address**: add it once your site is online, then download and upload once more. Some apps (LinkedIn, Facebook) only show the picture with the full address, and the download then also includes a `sitemap.xml` for search engines.
+- **Your site's web address**: add it once your site is online (with or without `https://`), then download and upload once more. Some apps (LinkedIn, Facebook) only show the picture with the full address, and the download then also includes a `sitemap.xml` for search engines.
 
-The download also includes a `404.html` page for addresses that don't exist (all three free hosts use it automatically) and a `robots.txt`. Neither ever mentions the editor's address.
+The download also includes a `404.html` page for addresses that don't exist (all three free hosts use it automatically) and a `robots.txt`. Neither ever mentions the editor's address. A copy running online with `npm start` serves the same preview tags, 404 page, `robots.txt` and `sitemap.xml` by itself.
+
+SVG pictures are never used as the preview picture, because most apps can't show them.
 
 ### Settings (environment variables)
 
@@ -133,6 +137,7 @@ Everything you do in the editor is saved in the `data` folder inside your own co
 - While it runs on your computer, the editor only accepts connections from that same computer, not from other devices on your network.
 - The only outside downloads are fonts from Google Fonts. None of your content is sent with them.
 - Your site only goes online when you upload it yourself (see Publishing).
+- Photos are saved without their hidden photo data (camera details and GPS location), so a published picture never reveals where it was taken.
 - Back up the `data` folder now and then. It holds all your work.
 
 ## Security
@@ -168,7 +173,9 @@ public/css/site.css          Site styles
 public/css/themes.css        Design styles (one block per style, switched by <html data-style>)
 public/admin/                The editor (admin.js, admin.css, index.html)
 scripts/generate-samples.js  Sample content and placeholder images
-scripts/static-site.js       Builds the downloadable static site
+scripts/static-site.js       Builds the downloadable site: page with link previews, 404.html, robots.txt, sitemap.xml
+scripts/export.js            Static export to dist/ (npm run export)
+scripts/test.js              Full check of the site, editor and security (npm test)
 ```
 
 **Add a section type**

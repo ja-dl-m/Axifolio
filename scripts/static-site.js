@@ -33,8 +33,10 @@ const plain = (s) => String(s || '')
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 
 // The site's own address from Site & SEO ("https://you.netlify.app"), without a trailing slash, or ''.
+// "you.netlify.app" without https:// is accepted too.
 function siteAddress(content) {
-  const u = String((content && content.site && content.site.url) || '').trim();
+  let u = String((content && content.site && content.site.url) || '').trim();
+  if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u) && /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/|$)/i.test(u)) u = 'https://' + u;
   return /^https?:\/\/[^\s/$.?#"'<>][^\s"'<>]*$/i.test(u) ? u.replace(/\/+$/, '') : '';
 }
 
@@ -56,7 +58,8 @@ function headInfo(content, base) {
   const description = clip(plain(withName(site.description) || p.tagline || (hero && hero.text) || (p.role ? `${p.name || ''} – ${p.role}` : '')), 300);
   return {
     title, description,
-    image: abs(site.shareImage || p.avatar || (hero && hero.image)),
+    // The first picture apps can show in a preview (they can't show SVG).
+    image: [site.shareImage, p.avatar, hero && hero.image].map(abs).find((u) => u && !/\.svg(\?|#|$)/i.test(u)) || '',
     icon: abs(site.favicon),
     url: base ? base + '/' : '',
     lang: /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(site.lang || '') ? site.lang : 'en',

@@ -23,7 +23,7 @@ To reset the sample content: `npm run seed -- --force`
 
 1. Fork the repository and create a branch.
 2. Make your change and try it in the editor and on the site, on a wide window and a phone-sized one.
-3. Check that `node --check` passes for any JavaScript file you touched.
+3. Run `npm test`. It starts a copy of the server with a temporary data folder (your own `data` is never touched) and checks the site, editor, sign-in, hidden content, uploads, passwords and **Download my website**. Every check should say PASS. If you added something new, add a check for it in `scripts/test.js`.
 4. Add a line under a new version heading in [CHANGELOG.md](CHANGELOG.md) if users will notice the change.
 5. Open a pull request that says what changed and why. Screenshots help for visual changes.
 

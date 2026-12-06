@@ -13,7 +13,8 @@
   "scripts": {
     "start": "node server.js",
     "seed": "node scripts/generate-samples.js",
-    "export": "node scripts/export.js"
+    "export": "node scripts/export.js",
+    "test": "node scripts/test.js"
   },
   "engines": {
     "node": ">=18"
