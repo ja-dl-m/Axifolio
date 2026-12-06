@@ -59,6 +59,15 @@ p, li { text-wrap: pretty; }
 .nav.is-open .nav-toggle span:first-child { top: 21px; transform: rotate(45deg); }
 .nav.is-open .nav-toggle span:last-child { top: 21px; transform: rotate(-45deg); }
 
+/* Light / dark switch (Theme & style → "Light / dark switch for visitors") */
+.nav-links { order: 1; }
+.nav-toggle { order: 3; }
+.mode-toggle { order: 2; flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: 0 -6px 0 -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
+.mode-toggle:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.mode-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav:not(.is-compact) .nav-inner:has(.mode-toggle) .nav-links { margin-left: auto; }
+.nav.is-compact .mode-toggle { margin: 0 -10px 0 auto; }
+
 /* Compact menu (phones, or when links don't fit — set by js/site.js): a solid full-screen panel under the bar. */
 .nav.is-compact .nav-toggle { display: block; }
 .nav.is-compact .nav-links {

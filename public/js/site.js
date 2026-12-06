@@ -214,9 +214,28 @@
   };
 
   // ---------- theme ----------
+  // Light / dark switch for visitors (Theme & style). Until a visitor picks a mode, the site follows their
+  // device's light or dark setting. Their pick is kept in their own browser only (localStorage).
+  const MODE_KEY = 'axf-mode';
+  const darkQuery = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const storedMode = () => { try { return localStorage.getItem(MODE_KEY); } catch { return null; } };
+  function paletteFor(t) {
+    const main = t.palette === 'custom' ? { ...PALETTES.paper, ...(t.custom || {}) } : (PALETTES[t.palette] || PALETTES.paper);
+    if (!t.darkSwitch) return main;
+    const mainDark = isDark(main.bg);
+    const other = PALETTES[t.altPalette] && isDark(PALETTES[t.altPalette].bg) !== mainDark ? PALETTES[t.altPalette] : PALETTES[mainDark ? 'paper' : 'ink'];
+    const wanted = storedMode() || (darkQuery && darkQuery.matches ? 'dark' : 'light');
+    return (wanted === 'dark') === mainDark || !other ? main : other;
+  }
+  const MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
+  const modeButton = () => {
+    const dark = document.documentElement.dataset.dark === 'true';
+    return { html: dark ? SUN : MOON, label: dark ? 'Switch to light mode' : 'Switch to dark mode' };
+  };
   function applyTheme(c) {
     const t = c.theme || {};
-    const pal = t.palette === 'custom' ? { ...PALETTES.paper, ...(t.custom || {}) } : (PALETTES[t.palette] || PALETTES.paper);
+    const pal = paletteFor(t);
     const r = document.documentElement.style;
     Object.entries(pal).forEach(([k, v]) => r.setProperty('--' + k, v));
     r.setProperty('--accent', t.accent || '#3b5bdb');
@@ -295,6 +314,7 @@
             ${navHtml}
             ${p.resume && site.showResumeInNav !== false ? `<a class="btn btn-small btn-primary" ${linkAttrs(p.resume)}>${esc(site.resumeLabel || 'Résumé')}</a>` : ''}
           </nav>
+          ${(c.theme || {}).darkSwitch ? `<button type="button" class="mode-toggle" aria-label="${modeButton().label}" title="${modeButton().label}">${modeButton().html}</button>` : ''}
         </div>
       </header>
       <main id="main"><span id="top"></span>
@@ -368,6 +388,17 @@
       else if (nav.classList.contains('is-open')) nav.style.setProperty('--nav-h', Math.max(0, nav.getBoundingClientRect().bottom) + 'px');
     };
     fitNav(); on(window, 'resize', fitNav); document.fonts?.ready.then(fitNav);
+    // Light / dark switch: remember the visitor's pick; follow the device setting until they pick one.
+    const modeBtn = nav.querySelector('.mode-toggle');
+    if (modeBtn) {
+      const paint = () => { const m = modeButton(); modeBtn.innerHTML = m.html; modeBtn.setAttribute('aria-label', m.label); modeBtn.title = m.label; };
+      on(modeBtn, 'click', () => {
+        const next = document.documentElement.dataset.dark === 'true' ? 'light' : 'dark';
+        try { localStorage.setItem(MODE_KEY, next); } catch { /* private mode: works until the page closes */ }
+        applyTheme(content); paint();
+      });
+      if (darkQuery) on(darkQuery, 'change', () => { if (!storedMode()) { applyTheme(content); paint(); } });
+    }
     const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
     on(window, 'scroll', onScroll, { passive: true }); onScroll();
 

@@ -379,3 +379,26 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 /* Text-style button (e.g. "Open Publish" in Backups & data) */
 .link-btn { padding: 0; border: 0; background: none; color: var(--accent-text, var(--accent)); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* ---- Get started checklist ---- */
+.sb-item[hidden] { display: none; }
+.sb-badge { margin-left: auto; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--hover); color: var(--muted); }
+.sb-badge.all { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.start-head { display: grid; gap: 6px; margin-bottom: 18px; }
+.start-bar { height: 8px; border-radius: 99px; background: var(--hover); overflow: hidden; }
+.start-bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s; }
+.start-all { color: var(--ok); font-weight: 600; }
+.start-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.start-step { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--panel); }
+.start-step h3 { margin: 2px 0 4px; font-size: 15px; }
+.start-step p { margin: 0; }
+.start-step.done { background: transparent; }
+.start-step.done h3 { color: var(--muted); }
+.start-check { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border-strong); font-size: 13px; font-weight: 600; color: var(--muted); }
+.start-step.done .start-check { background: var(--ok); border-color: var(--ok); color: #fff; }
+.start-body { flex: 1; min-width: 0; }
+.start-sub { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.start-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
+.start-manual { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.start-foot { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

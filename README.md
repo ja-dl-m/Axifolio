@@ -49,6 +49,8 @@ Sign in with the password **`admin123`**. It only works on your own computer. Th
 3. Click **Save**. To see the site the way visitors will, click **View site**.
 4. When you're ready, open **Publish** at the bottom of the sidebar to download your site and put it online for free.
 
+The editor opens on **Get started**, a short checklist of these steps that ticks itself off as you go. Hide it once you're done; **Settings** brings it back.
+
 Next time, just double-click the start file again. Everything you saved is kept in the `data` folder.
 
 ### Updating to a new version
@@ -84,15 +86,16 @@ To check that everything works: `npm test`. It runs the site and editor with a t
 
 | Area | What's in it |
 |---|---|
+| **Get started** | A first-run checklist: password, profile, sample pictures, look, download and site address. Steps tick themselves off and jump to the right place. Kept in your browser only |
 | **Profile** | Name, role, tagline, photo, email, phone, location, availability badge, résumé (PDF) and social links, picked from a searchable list of networks |
 | **Site & SEO** | Tab title and description (`{name}` is filled in for you), link preview image, your site's web address, logo, favicon, footer text, menu options, site language |
-| **Theme & style** | 2 design styles (Classic, Swiss Minimal), 4 palettes + custom colors, accent color, readability (contrast) check, corner roundness, content width, spacing, animations |
+| **Theme & style** | 2 design styles (Classic, Swiss Minimal), 4 palettes + custom colors, accent color, readability (contrast) check, corner roundness, content width, spacing, animations, and an optional **light / dark switch** for visitors (with a second palette for the other mode; it follows the visitor's device until they pick) |
 | **Text & fonts** | Heading and body fonts, heading weight and size, body text size and line height |
 | **Sections** | Add, delete, reorder (drag), hide and duplicate. 8 types: Hero, About, Projects, Experience, Education, Skills, Text, Contact |
 | **Media library** | Upload by click or drag and drop (images, PDFs, mp4/webm), see which files are in use, delete. Photos are made web-sized automatically (at most 2400 px, so the site stays fast on phones), which also removes hidden photo data such as GPS location |
 | **Backups & data** | Automatic backup on every save (the last 30 are kept), restore, export or import everything as JSON, and where your work is saved on this computer |
 | **Publish** | Download the finished site as a .zip (hidden sections and items are left out), with links to free hosts |
-| **Settings** | Change your password (strength meter, *Suggest a strong password*), keyboard shortcuts, sign out |
+| **Settings** | Change your password (strength meter, *Suggest a strong password*), keyboard shortcuts, show the Get started checklist again, sign out |
 
 Each section has a **Content** tab (its text, pictures and items; each item can be hidden on its own) and a **Settings** tab (menu label, anchor ID, background, width, show in menu).
 
@@ -184,7 +187,7 @@ scripts/test.js              Full check of the site, editor and security (npm te
 2. In `public/js/site.js`, add a renderer with the same name to `SECTIONS`.
 3. Add its styles to `public/css/site.css`.
 
-Field types available in the editor: `text`, `email`, `number`, `slug`, `textarea`, `markdown`, `select`, `segmented`, `toggle`, `range`, `color`, `palette`, `font`, `styles`, `tags`, `image`, `file`, `images`, `list`, `row`, `group`, `picker`.
+Field types available in the editor: `text`, `email`, `number`, `slug`, `textarea`, `markdown`, `select`, `segmented`, `toggle`, `range`, `color`, `palette`, `altpalette`, `font`, `styles`, `tags`, `image`, `file`, `images`, `list`, `row`, `group`, `picker`.
 
 **Add a color palette:** add one line to `public/js/palettes.js`. It shows up in the editor automatically.
 

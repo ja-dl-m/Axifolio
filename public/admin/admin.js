@@ -140,6 +140,8 @@
         { key: 'border', label: 'Borders', type: 'color' },
       ],
     },
+    { key: 'darkSwitch', label: 'Light / dark switch for visitors', type: 'toggle', rerender: true, hint: 'Adds a sun / moon button to the top menu. Visitors start in their device’s light or dark setting, and the site remembers what they pick.' },
+    { key: 'altPalette', label: 'Palette for the other mode', type: 'altpalette', showIf: (o) => !!o.darkSwitch },
     { key: 'radius', label: 'Corner roundness', type: 'range', min: 0, max: 28, unit: 'px', default: 14 },
     { key: 'width', label: 'Content width', type: 'range', min: 880, max: 1440, step: 20, unit: 'px', default: 1120 },
     { type: 'row', fields: [{ key: 'spacing', label: 'Section spacing', type: 'segmented', options: [['compact', 'Compact'], ['normal', 'Normal'], ['airy', 'Airy']], default: 'normal' }, { key: 'animations', label: 'Scroll animations', type: 'toggle', default: true, hint: 'Always off for visitors who ask their device for reduced motion.' }] },
@@ -297,6 +299,7 @@
 
   function changed({ history: rec = true } = {}) {
     updateStatus();
+    paintStartBadge();
     queuePreview();
     if (current.kind === 'theme') paintContrast();
     if (rec) { clearTimeout(histTimer); histTimer = setTimeout(pushHistory, 350); }
@@ -581,6 +584,20 @@
         const pick = el('input', { id, type: 'color', value: /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000', oninput: (e) => { txt.value = e.target.value; set(e.target.value); } });
         const sw = f.swatches ? el('div', { class: 'swatches' }, f.swatches.map((c) => el('button', { type: 'button', class: 'swatch', style: `background:${c}`, title: c, onclick: () => { pick.value = c; txt.value = c; set(c); } }))) : null;
         wrap.append(label, el('div', { class: 'color-row' }, pick, txt, sw), hint);
+        break;
+      }
+      case 'altpalette': {
+        // Only palettes of the opposite brightness: light sites get a dark one, dark sites a light one.
+        const all = window.AXF_PALETTES || {};
+        const lumOf = (h) => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
+        const dark = (p) => lumOf(p && p.bg) < 0.2;
+        const main = obj.palette === 'custom' ? { ...all.paper, ...(obj.custom || {}) } : (all[obj.palette] || all.paper);
+        const opts = Object.entries(all).filter(([, p]) => dark(p) !== dark(main));
+        const cur = opts.some(([k]) => k === value) ? value : (dark(main) ? 'paper' : 'ink');
+        wrap.append(label, el('div', { class: 'palettes' }, opts.map(([k, p]) => el('button', {
+          type: 'button', class: 'palette' + (cur === k ? ' on' : ''), 'aria-pressed': String(cur === k), onclick: () => { set(k); renderPanel(); },
+        }, el('span', { class: 'pal-chip', style: `background:${p.bg};color:${p.text}` }, 'Aa'), p.name))),
+        el('p', { class: 'hint' }, `Used when a visitor switches to ${dark(main) ? 'light' : 'dark'} mode. Your accent color stays the same, so check it reads well on both: click the sun / moon button in the preview.`));
         break;
       }
       case 'palette': {
@@ -926,6 +943,7 @@
     else if (k === 'data') renderDataPanel(ed);
     else if (k === 'settings') renderSettingsPanel(ed);
     else if (k === 'hosting') renderHostingPanel(ed);
+    else if (k === 'start') renderStartPanel(ed);
     ed.scrollTop = y;
   }
 
@@ -1063,6 +1081,7 @@
       }
       const a = el('a', { href: '/api/export.zip', download: 'my-website.zip' });
       document.body.append(a); a.click(); a.remove();
+      startStore.set('downloaded', true); paintStartBadge();
       toast('Downloading my-website.zip…', 'ok');
     };
     ed.append(...panel('Publish your site', 'Download the finished site and upload it to any free static host. The editor, your password and anything you hid are not included.',
@@ -1080,6 +1099,68 @@
       el('div', { class: 'card-block' },
         el('h3', {}, '3. Update later'),
         el('p', { class: 'muted small' }, 'Edit here, Save, download again and upload the new files to the same place. See the README for running the editor online.'))));
+  }
+
+  // ================= get started checklist =================
+  // First-run steps from the sample site to your own site online. Each step ticks itself off from your
+  // content. What only this browser knows (you downloaded, ticked "looks good", hid the list) is kept in
+  // this browser's storage, never in content.json, so it never ends up on your site.
+  const startStore = {
+    get(k) { try { return localStorage.getItem('axf-start-' + k) === '1'; } catch { return false; } },
+    set(k, v) { try { if (v) localStorage.setItem('axf-start-' + k, '1'); else localStorage.removeItem('axf-start-' + k); } catch { /* storage blocked */ } },
+  };
+  const isSample = (u) => /(^|\/)uploads\/sample-/.test(String(u || ''));
+  const sampleSections = () => content.sections.filter((s) => s.visible !== false && /uploads\/sample-/.test(JSON.stringify(s)));
+  function startSteps() {
+    const p = content.profile || {}, t = content.theme || {};
+    const samples = sampleSections();
+    const lookChanged = (t.style || 'classic') !== 'classic' || (t.palette || 'paper') !== 'paper' || (t.accent && t.accent.toLowerCase() !== '#3b5bdb');
+    return [
+      { id: 'password', title: 'Set your own password', go: 'settings', goText: 'Open Settings', done: !usingDefault,
+        text: 'The test password admin123 only works on this computer. Your own password keeps the editor yours once your site is online.' },
+      { id: 'profile', title: 'Add your name, photo, email and résumé', go: 'profile', goText: 'Open Profile',
+        done: !!p.name && p.name !== 'Your Name' && !!p.avatar && !isSample(p.avatar) && !!p.email && p.email !== 'you@example.com' && !isSample(p.resume),
+        text: 'Used all over your site. Remove the sample résumé if you don’t want one.' },
+      { id: 'sections', title: 'Replace the sample work', go: null, done: !samples.length, list: samples,
+        text: samples.length ? `${samples.length} shown section${samples.length > 1 ? 's' : ''} still use${samples.length > 1 ? '' : 's'} sample pictures. Put in your own work, or hide or delete what you don’t need:` : 'No shown section uses sample pictures any more.' },
+      { id: 'look', title: 'Choose a look', go: 'theme', goText: 'Open Theme & style', done: lookChanged || startStore.get('look'), manual: 'I like the look as it is',
+        text: 'Pick a design style, colors and fonts. Check the Phone view at the top too.' },
+      { id: 'download', title: 'Download your website', go: 'hosting', goText: 'Open the download', done: startStore.get('downloaded'),
+        text: 'Click Save, then Download my website. You get one .zip file with your finished site.' },
+      { id: 'online', title: 'Put it online and add its address', go: 'hosting', goText: 'Show me how', done: !!String((content.site || {}).url || '').trim(),
+        text: 'Upload it to a free host (about 10 minutes), then copy its address into Site & SEO → Your site’s web address and upload once more.' },
+    ];
+  }
+  function renderStartPanel(ed) {
+    const steps = startSteps();
+    const n = steps.filter((s) => s.done).length, all = n === steps.length;
+    const goBtn = (s) => (s.go ? el('button', { type: 'button', class: 'mini-btn', onclick: () => select({ kind: s.go }) }, s.goText) : '');
+    ed.append(...panel('Get started', 'From the sample site to your own site online, in six steps. They tick themselves off as you go.',
+      el('div', { class: 'start-head' },
+        el('div', { class: 'start-bar', role: 'progressbar', 'aria-label': 'Steps done', 'aria-valuemin': '0', 'aria-valuemax': String(steps.length), 'aria-valuenow': String(n) }, el('span', { style: `width:${(n / steps.length) * 100}%` })),
+        el('p', { class: 'small' + (all ? ' start-all' : ' muted') }, all ? 'All done: your site is yours and online.' : `${n} of ${steps.length} done`)),
+      el('ol', { class: 'start-list' }, steps.map((s, i) => el('li', { class: 'start-step' + (s.done ? ' done' : '') },
+        el('span', { class: 'start-check', 'aria-hidden': 'true' }, s.done ? '✓' : String(i + 1)),
+        el('div', { class: 'start-body' },
+          el('h3', {}, s.title, el('span', { class: 'sr-only' }, s.done ? ' (done)' : ' (to do)')),
+          el('p', { class: 'muted small' }, s.text),
+          s.list && s.list.length ? el('ul', { class: 'start-sub' }, s.list.map((x) => el('li', {}, el('button', { type: 'button', class: 'link-btn', onclick: () => select({ kind: 'section', id: x.id }) }, x.title || x.navLabel || SECTION_TYPES[x.type]?.label || x.type)))) : '',
+          (s.go || s.manual) ? el('div', { class: 'start-actions' }, goBtn(s),
+            s.manual ? el('label', { class: 'start-manual' }, el('input', { type: 'checkbox', checked: startStore.get(s.id), onchange: (e) => { startStore.set(s.id, e.target.checked); renderPanel(); paintStartBadge(); } }), s.manual) : '') : '')))),
+      el('div', { class: 'start-foot' }, el('button', { type: 'button', class: 'mini-btn', onclick: () => {
+        startStore.set('hidden', true); paintStartBadge(); select({ kind: 'profile' });
+        toast('Checklist hidden. You can bring it back under Settings.', 'ok');
+      } }, 'Hide this checklist'))));
+  }
+  function paintStartBadge() {
+    const item = $('.sb-item[data-kind="start"]');
+    if (!item || !content) return;
+    const steps = startSteps(), n = steps.filter((s) => s.done).length;
+    item.hidden = startStore.get('hidden');
+    const b = $('#start-badge');
+    b.textContent = n === steps.length ? '✓' : `${n}/${steps.length}`;
+    b.classList.toggle('all', n === steps.length);
+    b.title = `${n} of ${steps.length} steps done`;
   }
 
   function renderSettingsPanel(ed) {
@@ -1109,7 +1190,7 @@
         if (nxt.value !== rep.value) { toast('The new passwords don’t match', 'err'); return; }
         try {
           await api('/api/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ current: cur.value, next: nxt.value }) });
-          toast('Password changed', 'ok'); usingDefault = false; $('#pw-default-warn')?.remove(); cur.value = nxt.value = rep.value = ''; nxt.dispatchEvent(new Event('input'));
+          toast('Password changed', 'ok'); usingDefault = false; paintStartBadge(); $('#pw-default-warn')?.remove(); cur.value = nxt.value = rep.value = ''; nxt.dispatchEvent(new Event('input'));
         } catch (err) { toast(err.message, 'err'); }
       } },
         el('h3', {}, 'Change password'),
@@ -1120,6 +1201,9 @@
         el('div', {}, el('button', { class: 'btn primary', type: 'submit' }, 'Update password'))),
       el('div', { class: 'card-block' }, el('h3', {}, 'Keyboard shortcuts'),
         el('ul', { class: 'kbd-list', html: '<li><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo (outside text boxes)</li><li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> Redo</li>' })),
+      startStore.get('hidden') ? el('div', { class: 'card-block' }, el('h3', {}, 'Get started checklist'),
+        el('p', { class: 'muted small' }, 'The six first steps, from the sample site to your own site online.'),
+        el('div', {}, el('button', { type: 'button', class: 'btn', onclick: () => { startStore.set('hidden', false); paintStartBadge(); select({ kind: 'start' }); } }, 'Show the checklist again'))) : '',
       el('div', { class: 'card-block session' },
         el('div', {}, el('h3', {}, 'Session'), el('p', { class: 'muted small' }, 'You’re signed out automatically after 30 minutes without activity. Sign out now on this device; unsaved changes will be lost.')),
         el('button', { class: 'btn danger-outline', onclick: async () => {
@@ -1222,7 +1306,9 @@
     savedJson = data ? JSON.stringify(content) : '';
     history = [JSON.stringify(content)]; hIdx = 0; updateUndo();
     $('#login').hidden = true; $('#shell').hidden = false;
-    renderAll(); updateStatus(); queuePreview();
+    // First visits open the Get started checklist until its steps are done (or it is hidden).
+    if (!startStore.get('hidden') && startSteps().some((s) => !s.done)) current = { kind: 'start' };
+    renderAll(); updateStatus(); paintStartBadge(); queuePreview();
   }
 
   // ================= login =================
