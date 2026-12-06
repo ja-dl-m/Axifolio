@@ -126,7 +126,7 @@ const sample = {
     brandText: '',
     logo: '',
     favicon: img.logo,
-    footerText: '© {year} {name}. Built with Axifolio.',
+    footerText: '© {year} {name}.',
     stickyNav: true,
     showResumeInNav: true,
     resumeLabel: 'Résumé',

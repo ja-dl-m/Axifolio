@@ -110,6 +110,9 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
     ok('menu links and #section addresses land on their section', siteJs.includes('scrollToSection') && siteJs.includes('openFromHash()'));
     const editorJs = await (await req('/test-editor/admin.js')).text();
     ok('editor has the Get started checklist', editorJs.includes('renderStartPanel') && editorJs.includes("'altpalette'"));
+    const editorHtml = await (await req('/test-editor/')).text();
+    ok('editor panes can be resized', editorHtml.includes('id="resize-sb"') && editorHtml.includes('id="resize-ed"') && editorJs.includes('axf-pane-widths'));
+    ok('footer credit is fixed, not part of the editable text', siteJs.includes("CREDIT = 'Built with Axifolio.'") && !JSON.stringify(JSON.parse(fs.readFileSync(path.join(app, 'data', 'sample-content.json'), 'utf8')).site).includes('Built with'));
   } catch (e) { ok('test run', false, e.message); }
   srv.kill();
   await new Promise((r) => setTimeout(r, 300));

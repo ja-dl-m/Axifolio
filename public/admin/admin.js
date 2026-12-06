@@ -113,7 +113,7 @@
     { key: 'url', label: 'Your site’s web address', type: 'text', placeholder: 'https://your-name.netlify.app', hint: 'Add it once your site is online, then download and upload your site once more. Then every app shows your preview picture, and search engines get a map of your site (sitemap).' },
     { type: 'row', fields: [{ key: 'brandText', label: 'Menu brand text', type: 'text', hint: 'Defaults to your name' }, { key: 'resumeLabel', label: 'Résumé button label', type: 'text' }] },
     { type: 'row', fields: [{ key: 'logo', label: 'Logo (replaces brand text)', type: 'image' }, { key: 'favicon', label: 'Favicon', type: 'image' }] },
-    { key: 'footerText', label: 'Footer text', type: 'text', hint: 'Use {year} and {name} as placeholders. Markdown links work.' },
+    { key: 'footerText', label: 'Footer text', type: 'text', placeholder: '© {year} {name}.', hint: 'Use {year} and {name} as placeholders. Markdown links work. “Built with Axifolio.” is always added after it.' },
     { type: 'row', fields: [{ key: 'stickyNav', label: 'Sticky top menu', type: 'toggle', default: true }, { key: 'showResumeInNav', label: 'Résumé button in menu', type: 'toggle', default: true }] },
     { key: 'lang', label: 'Site language code', type: 'text', placeholder: 'en', hint: 'Helps screen readers pronounce your text correctly, e.g. en, en-GB, es, fr, de, ja.' },
   ];
@@ -1018,7 +1018,7 @@
     const drop = el('div', { class: 'dropzone', onclick: async () => { const files = await pickFiles('image/*,application/pdf,video/mp4,video/webm', true); if (files.length) { await uploadMany(files); renderPanel(); } } },
       el('strong', {}, 'Drop files here or click to upload'), el('span', { class: 'muted small' }, 'Images (jpg, png, webp, gif, svg), PDFs and mp4/webm videos up to 25 MB'));
     dropTarget(drop, async (files) => { await uploadMany(files); renderPanel(); });
-    ed.append(...panel('Media library', 'Everything you upload lives in public/uploads. Files used in your content are marked.', drop, grid));
+    ed.append(...panel('Media library', 'Everything you upload is saved in the uploads folder inside your data folder. Files used in your content are marked.', drop, grid));
     try {
       const files = await api('/api/media');
       const json = JSON.stringify(content);
@@ -1050,7 +1050,10 @@
           } }, '⇩ Export JSON'),
           el('button', { class: 'btn', onclick: async () => {
             const [file] = await pickFiles('.json,application/json'); if (!file) return;
-            try { loadContent(JSON.parse(await file.text())); toast('Imported — review and click Save', 'ok'); } catch (e) { toast('Could not import: ' + e.message, 'err'); }
+            let data; try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); } catch { toast('Could not import: that file isn’t a valid .json file.', 'err'); return; }
+            // Only Axifolio content (from Export JSON or a backup), so a wrong file never empties your site.
+            if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.sections) || (data.profile && typeof data.profile !== 'object')) { toast('Could not import: that file isn’t Axifolio content. Use a file from Export JSON or from the backups folder.', 'err'); return; }
+            loadContent(data); toast('Imported — review and click Save', 'ok');
           } }, '⇧ Import JSON'))),
       el('div', { class: 'card-block' }, el('h3', {}, 'Restore a backup'), el('p', { class: 'muted small' }, 'Loads a backup into the editor. Nothing changes on the live site until you Save.'), backups),
       el('div', { class: 'card-block' }, el('h3', {}, 'Where your work is saved'),
@@ -1339,7 +1342,60 @@
   $('#undo-btn').addEventListener('click', undo);
   $('#redo-btn').addEventListener('click', redo);
   $('#menu-btn').addEventListener('click', () => $('#shell').classList.toggle('menu-open'));
-  $('#toggle-preview').addEventListener('click', () => $('#shell').classList.toggle('no-preview'));
+  $('#toggle-preview').addEventListener('click', () => { $('#shell').classList.toggle('no-preview'); fitPanes(); });
+
+  // ---- Resizable panes: drag the border between the sidebar and the editing panel, or between the
+  // editing panel and the preview. Arrow keys work too (Shift = bigger steps); double-click resets.
+  // The widths are kept in this browser only (localStorage), never in your content.
+  const PANE_KEY = 'axf-pane-widths';
+  const PANES = { sb: { prop: '--sb-w', handle: '#resize-sb', min: 180, max: 440 }, ed: { prop: '--ed-w', handle: '#resize-ed', min: 320, max: 960 } };
+  let paneWidths = (() => { try { return JSON.parse(localStorage.getItem(PANE_KEY) || '{}') || {}; } catch { return {}; } })();
+  const paneNow = (k) => parseFloat(getComputedStyle($('#shell')).getPropertyValue(PANES[k].prop)) || 0;
+  // Leave room for the other panes: the editing panel and preview keep at least 320 px each.
+  function paneMax(k) {
+    const shell = $('#shell'), previewShown = !shell.classList.contains('no-preview') && window.innerWidth > 1080;
+    const others = k === 'sb' ? (previewShown ? paneNow('ed') + 320 : 320) : paneNow('sb') + 320;
+    return Math.max(PANES[k].min, Math.min(PANES[k].max, document.documentElement.clientWidth - others));
+  }
+  function setPane(k, px, { save = true } = {}) {
+    const p = PANES[k], v = Math.round(Math.min(paneMax(k), Math.max(p.min, px)));
+    $('#shell').style.setProperty(p.prop, v + 'px');
+    $(p.handle).setAttribute('aria-valuenow', String(v));
+    if (save) { paneWidths[k] = v; try { localStorage.setItem(PANE_KEY, JSON.stringify(paneWidths)); } catch { /* storage blocked */ } }
+  }
+  function resetPane(k) {
+    delete paneWidths[k];
+    try { localStorage.setItem(PANE_KEY, JSON.stringify(paneWidths)); } catch { /* storage blocked */ }
+    $('#shell').style.removeProperty(PANES[k].prop);
+    $(PANES[k].handle).setAttribute('aria-valuenow', String(Math.round(paneNow(k))));
+  }
+  // Saved widths, shrunk to fit when the window is smaller (and grown back when it is bigger again).
+  function fitPanes() { Object.keys(PANES).forEach((k) => (paneWidths[k] ? setPane(k, paneWidths[k], { save: false }) : $(PANES[k].handle).setAttribute('aria-valuenow', String(Math.round(paneNow(k)))))); }
+  Object.entries(PANES).forEach(([k, p]) => {
+    const h = $(p.handle);
+    h.setAttribute('aria-valuemin', String(p.min)); h.setAttribute('aria-valuemax', String(p.max));
+    h.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const startX = e.clientX, startW = paneNow(k), shell = $('#shell');
+      h.setPointerCapture(e.pointerId); h.classList.add('active'); shell.classList.add('resizing');
+      const move = (ev) => setPane(k, startW + ev.clientX - startX, { save: false });
+      const end = () => {
+        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end);
+        h.classList.remove('active'); shell.classList.remove('resizing');
+        if (Math.round(paneNow(k)) !== Math.round(startW)) setPane(k, paneNow(k));
+      };
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+    });
+    h.addEventListener('dblclick', () => resetPane(k));
+    h.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 64 : 16;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setPane(k, paneNow(k) + (e.key === 'ArrowRight' ? step : -step)); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setPane(k, e.key === 'Home' ? p.min : p.max); }
+    });
+  });
+  window.addEventListener('resize', fitPanes);
+  fitPanes();
   $$('#device-seg button').forEach((b) => b.addEventListener('click', () => {
     $$('#device-seg button').forEach((x) => x.classList.toggle('on', x === b));
     $('#preview-frame').dataset.device = b.dataset.device;

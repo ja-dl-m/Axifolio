@@ -213,6 +213,18 @@
     },
   };
 
+  // ---------- footer ----------
+  // The footer text from Site & SEO, followed by the "Built with Axifolio" credit, which isn't part of
+  // the editable text. Older content had the credit inside the text, so a copy there is left out.
+  const CREDIT = 'Built with Axifolio.';
+  function footerHtml(site, p) {
+    const text = String(site.footerText || '© {year} {name}.')
+      .replace(/\s*Built with Axifolio( Pro)?\.?/gi, ' ').replace(/\s+/g, ' ').trim()
+      .replace(/\{year\}/g, new Date().getFullYear()).replace(/\{name\}/g, p.name || '');
+    const own = text ? md(text).replace(/^<p>|<\/p>$/g, '') : '';
+    return `${own}${own ? (/[.!?…)]$/.test(text) ? ' ' : ' · ') : ''}<span class="footer-credit">${CREDIT}</span>`;
+  }
+
   // ---------- theme ----------
   // Light / dark switch for visitors (Theme & style). Until a visitor picks a mode, the site follows their
   // device's light or dark setting. Their pick is kept in their own browser only (localStorage).
@@ -323,7 +335,7 @@
         </section>`).join('')}
       </main>
       <footer class="footer"><div class="wrap footer-inner">
-        <p>${md(String(site.footerText || '© {year} {name}').replace(/\{year\}/g, new Date().getFullYear()).replace(/\{name\}/g, p.name || '')).replace(/^<p>|<\/p>$/g, '')}</p>
+        <p>${footerHtml(site, p)}</p>
         ${socialsHtml(p)}
       </div></footer>
       <div class="modal" id="modal" hidden><div class="modal-backdrop" data-close></div><div class="modal-panel" role="dialog" aria-modal="true" aria-label="Details"><button class="modal-close" data-close aria-label="Close">×</button><div class="modal-content"></div></div></div>`;

@@ -10,6 +10,8 @@ First release.
 - **Publishing:** **Download my website** (.zip) for any free static host, plus `npm run export`. Anything you hide is left out of the published site.
 - **Link previews and search engines:** the published page has your real title, description and preview picture built in, so shared links look right on LinkedIn, WhatsApp, Slack, Facebook and X. It also includes a short text version for search engines and visitors without JavaScript, a 404 page, robots.txt and, once you add your site's address, a sitemap.
 - **Get started checklist:** the editor opens on a short first-run checklist (password, profile, sample pictures, look, download, site address) that ticks itself off.
+- **Resizable editor:** drag the borders between the sidebar, the editing panel and the preview. The widths are remembered.
+- **Footer credit:** "Built with Axifolio." always follows your footer text and isn't part of the editable text.
 - **Light / dark switch:** an optional sun/moon button for visitors, with a second palette for the other mode. It follows the visitor's device until they pick.
 - **Menu links land on their section**, even while pictures are still loading, and a shared link like `yoursite.com/#contact` opens at that section.
 - **Web-sized photos:** uploaded photos are shrunk to at most 2400 px and saved again, which keeps the site fast and removes hidden photo data such as GPS location.

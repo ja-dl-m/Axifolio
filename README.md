@@ -88,7 +88,7 @@ To check that everything works: `npm test`. It runs the site and editor with a t
 |---|---|
 | **Get started** | A first-run checklist: password, profile, sample pictures, look, download and site address. Steps tick themselves off and jump to the right place. Kept in your browser only |
 | **Profile** | Name, role, tagline, photo, email, phone, location, availability badge, résumé (PDF) and social links, picked from a searchable list of networks |
-| **Site & SEO** | Tab title and description (`{name}` is filled in for you), link preview image, your site's web address, logo, favicon, footer text, menu options, site language |
+| **Site & SEO** | Tab title and description (`{name}` is filled in for you), link preview image, your site's web address, logo, favicon, footer text (followed by a fixed "Built with Axifolio." credit), menu options, site language |
 | **Theme & style** | 2 design styles (Classic, Swiss Minimal), 4 palettes + custom colors, accent color, readability (contrast) check, corner roundness, content width, spacing, animations, and an optional **light / dark switch** for visitors (with a second palette for the other mode; it follows the visitor's device until they pick) |
 | **Text & fonts** | Heading and body fonts, heading weight and size, body text size and line height |
 | **Sections** | Add, delete, reorder (drag), hide and duplicate. 8 types: Hero, About, Projects, Experience, Education, Skills, Text, Contact |
@@ -99,7 +99,7 @@ To check that everything works: `npm test`. It runs the site and editor with a t
 
 Each section has a **Content** tab (its text, pictures and items; each item can be hidden on its own) and a **Settings** tab (menu label, anchor ID, background, width, show in menu).
 
-While you edit, the preview scrolls to the part you're working on and outlines it. Text boxes marked *markdown* support `**bold**`, `*italic*`, `[links](https://…)`, `- lists` and blank-line paragraphs.
+Drag the borders between the sidebar, the editing panel and the preview to make them wider or narrower (arrow keys work too; double-click a border to reset it). While you edit, the preview scrolls to the part you're working on and outlines it. Text boxes marked *markdown* support `**bold**`, `*italic*`, `[links](https://…)`, `- lists` and blank-line paragraphs.
 
 ### Accessibility
 
