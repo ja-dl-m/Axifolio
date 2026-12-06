@@ -333,7 +333,7 @@ function openBrowser(url) {
   if (!process.argv.includes('--open')) return;
   const { exec } = require('child_process');
   const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
-  exec(cmd, () => {});
+  exec(cmd, { windowsHide: true }, () => {});
 }
 
 server.on('error', (err) => {
