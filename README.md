@@ -1,6 +1,6 @@
 # Axifolio
 
-Axifolio is a free, open-source starter for a personal portfolio website with a built-in visual editor. Everything on the site is edited at `/admin`. Changes show in a live preview as you type and go live when you click **Save**.
+Axifolio is a free, open-source starter for a personal portfolio website with a built-in visual editor. Everything on the site is edited in the built-in editor. Changes show in a live preview as you type and go live when you click **Save**.
 
 - **No dependencies, no build step.** You only need Node.js 18 or newer.
 - **Made to be changed.** Plain JavaScript and CSS, one file per job, with comments. Add your own sections, styles, palettes and fonts (see [Make it your own](#make-it-your-own)).
@@ -35,6 +35,7 @@ Open the folder and double-click:
 Your browser opens the editor.
 
 - **Windows:** the Axifolio window opens. It shows whether the editor is running, its addresses and your content folder, with an **on/off switch** and **Open editor** / **View site** buttons. Keep it open while you work; when you're done, save your work and close it.
+  The editor only opens from this window's **Open editor** button. It gets a new private address every time you start, so typing `/admin` in a browser won't reach it, and neither will an old bookmark.
 - **Mac:** a small window opens. **Keep it open while you work**, and close it when you're done.
 
 > **Mac users:** the Mac start file hasn't been tested on a Mac yet. If it doesn't work, open Terminal in the Axifolio folder and run `node server.js --open`, and please [open an issue](https://github.com/ja-dl-m/Axifolio/issues) so it can be fixed.
@@ -54,7 +55,7 @@ Next time, just double-click the start file again. Everything you saved is kept 
 
 - **"Node.js isn't installed":** do step 1, then double-click the start file again.
 - **"Port 3000 is already in use":** Axifolio is already running in another window. Use that one, or close it and start again.
-- **The browser didn't open:** go to http://localhost:3000/admin/ yourself.
+- **The browser didn't open:** on Windows, click **Open editor** in the Axifolio window. On a Mac, go to http://localhost:3000/admin/ yourself.
 
 ### For developers
 

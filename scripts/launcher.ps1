@@ -18,6 +18,10 @@ $Server = Join-Path $Root 'server.js'
 $Port   = if ($env:PORT) { [int]$env:PORT } else { 3000 }
 $Host_  = "localhost:$Port"
 $Base   = "http://$Host_"
+# The editor gets a new private address every time this window opens, and only this window
+# knows it: typing /admin in a browser shows "page not found". Bookmarks to the editor won't work.
+$EditorPath = 'edit-' + [guid]::NewGuid().ToString('N').Substring(0, 16)
+$EditorUrl  = "$Base/$EditorPath/"
 $Node   = (Get-Command node -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 $Version = try { (Get-Content (Join-Path $Root 'package.json') -Raw | ConvertFrom-Json).version } catch { '' }
 
@@ -277,7 +281,7 @@ function Brush([string]$hex) { $b = [Windows.Media.BrushConverter]::new().Conver
 $win.Title = $AppName
 $ui.AppTitle.Text = $AppName
 $ui.AppSub.Text = $Subtitle + $(if ($Version) { "  " + [char]0x00B7 + "  v$Version" } else { '' })
-$ui.EditorText.Text = "$Host_/admin"
+$ui.EditorText.Text = "Private link, opens from this window"
 $ui.SiteText.Text = $Host_
 $ui.Footer.Text = "Closing this window turns $AppName off."
 $ui.DetailsBtn.Content = 'Show details'
@@ -299,6 +303,7 @@ $script:defaultPass = $false
 function Add-Log([string]$line) {
   # The server's own console hint is about a console window this app doesn't have.
   if ($line -match 'Keep this window open') { return }
+  $line = $line.Replace($EditorPath, '(private link)')
   if (-not $line.Trim() -and -not $ui.Log.Text.Trim()) { return }
   $ui.Log.AppendText($line + "`r`n"); $ui.Log.ScrollToEnd()
   if ($line -match 'is running') { $script:ready = $true; $script:problem = $null }
@@ -326,6 +331,7 @@ function Start-Server {
   $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
   $psi.StandardErrorEncoding = [System.Text.Encoding]::UTF8
   $psi.EnvironmentVariables['HOST'] = '127.0.0.1'   # only this computer can connect
+  $psi.EnvironmentVariables['ADMIN_PATH'] = $EditorPath   # editor only reachable from this window
   $script:ready = $false; $script:opened = $true; $script:problem = $null
   $ui.Log.Clear()
   $script:proc = [System.Diagnostics.Process]::Start($psi)
@@ -416,11 +422,11 @@ $ui.Power.Add_Click({
 })
 $ui.PrimaryBtn.Add_Click({
   if (-not $Node) { Start-Process 'https://nodejs.org/en/download'; return }
-  if (Test-Running) { Start-Process "$Base/admin/" }
+  if (Test-Running) { Start-Process $EditorUrl }
   else { $first = -not $script:opened; Start-Server; if (-not $first) { $script:pendingOpen = $true }; $script:lastState = ''; Update-View }
 })
 $ui.SiteBtn.Add_Click({ Start-Process "$Base/" })
-$ui.EditorLink.Add_Click({ Start-Process "$Base/admin/" })
+$ui.EditorLink.Add_Click({ Start-Process $EditorUrl })
 $ui.SiteLink.Add_Click({ Start-Process "$Base/" })
 $ui.DataLink.Add_Click({ if (Test-Path $script:dataDir) { Start-Process explorer.exe -ArgumentList ('"' + $script:dataDir + '"') } })
 $ui.DetailsBtn.Add_Click({
@@ -432,7 +438,7 @@ $timer = New-Object Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(250)
 $timer.Add_Tick({
   Read-Output
-  if ($script:pendingOpen -and $script:ready) { $script:pendingOpen = $false; Start-Process "$Base/admin/" }
+  if ($script:pendingOpen -and $script:ready) { $script:pendingOpen = $false; Start-Process $EditorUrl }
   Update-View
 })
 
@@ -448,8 +454,8 @@ $win.Add_ContentRendered({
     # A server from this folder may still be running (e.g. this window was force-closed): take it over.
     $script:orphans = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
       Where-Object { $_.CommandLine -and $_.CommandLine.Contains($Server) } | ForEach-Object { $_.ProcessId })
-    if ($script:orphans.Count) { $script:ready = $true; $script:opened = $true; Add-Log "$AppName was already running." }
-    else { Start-Server }
+    if ($script:orphans.Count) { Stop-Server; Add-Log "$AppName was still running from before. Restarting it..."; Start-Sleep -Milliseconds 500 }
+    Start-Server
   }
   Update-View
   $timer.Start()
