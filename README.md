@@ -54,8 +54,9 @@ Next time, just double-click the start file again. Everything you saved is kept 
 ### If something goes wrong
 
 - **"Node.js isn't installed":** do step 1, then double-click the start file again.
-- **"Port 3000 is already in use":** Axifolio is already running in another window. Use that one, or close it and start again.
+- **"Port 3000 is busy":** Axifolio is already running in another window. Click **Open editor** in that window, or close it and start again. (A new window can't open the old one's editor: each start gets its own private address.)
 - **The browser didn't open:** on Windows, click **Open editor** in the Axifolio window. On a Mac, copy the `Editor:` address from the Terminal window the start file opened.
+- **You were signed out while editing:** that happens after 30 minutes without activity. Sign in again: your unsaved changes are still in the tab, so click **Save**.
 
 ### For developers
 
@@ -78,8 +79,9 @@ To reset to the sample content: `npm run seed -- --force`
 | **Text & fonts** | Heading and body fonts, heading weight and size, body text size and line height |
 | **Sections** | Add, delete, reorder (drag), hide and duplicate. 8 types: Hero, About, Projects, Experience, Education, Skills, Text, Contact |
 | **Media library** | Upload by click or drag and drop (images, PDFs, mp4/webm), see which files are in use, delete |
-| **Backups & data** | Automatic backup on every save (the last 30 are kept), restore, export or import everything as JSON |
-| **Publish** | Download the finished site as a .zip, with links to free hosts |
+| **Backups & data** | Automatic backup on every save (the last 30 are kept), restore, export or import everything as JSON, and where your work is saved on this computer |
+| **Publish** | Download the finished site as a .zip (hidden sections and items are left out), with links to free hosts |
+| **Settings** | Change your password (strength meter, *Suggest a strong password*), keyboard shortcuts, sign out |
 
 Each section has a **Content** tab (its text, pictures and items; each item can be hidden on its own) and a **Settings** tab (menu label, anchor ID, background, width, show in menu).
 
@@ -154,7 +156,7 @@ scripts/static-site.js       Builds the downloadable static site
 2. In `public/js/site.js`, add a renderer with the same name to `SECTIONS`.
 3. Add its styles to `public/css/site.css`.
 
-Field types available in the editor: `text`, `email`, `number`, `textarea`, `markdown`, `select`, `segmented`, `toggle`, `range`, `color`, `palette`, `font`, `tags`, `image`, `file`, `images`, `list`, `row`, `group`, `picker`.
+Field types available in the editor: `text`, `email`, `number`, `slug`, `textarea`, `markdown`, `select`, `segmented`, `toggle`, `range`, `color`, `palette`, `font`, `styles`, `tags`, `image`, `file`, `images`, `list`, `row`, `group`, `picker`.
 
 **Add a color palette:** add one line to `public/js/palettes.js`. It shows up in the editor automatically.
 

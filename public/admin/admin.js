@@ -1003,8 +1003,12 @@
             try { loadContent(JSON.parse(await file.text())); toast('Imported — review and click Save', 'ok'); } catch (e) { toast('Could not import: ' + e.message, 'err'); }
           } }, '⇧ Import JSON'))),
       el('div', { class: 'card-block' }, el('h3', {}, 'Restore a backup'), el('p', { class: 'muted small' }, 'Loads a backup into the editor. Nothing changes on the live site until you Save.'), backups),
-      el('div', { class: 'card-block' }, el('h3', {}, 'Publish as a static site'),
-        el('p', { class: 'muted small', html: 'Run <code>npm run export</code> in the project folder. It writes a <code>dist/</code> folder you can drop on any static host (Netlify, GitHub Pages, Vercel, Cloudflare Pages). The editor is not included in the export.' }))));
+      el('div', { class: 'card-block' }, el('h3', {}, 'Where your work is saved'),
+        el('p', { class: 'muted small' }, /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+          ? 'On this computer only, in your data folder (the app window shows it under “Your content”; click it to open the folder). It holds your text (content.json), pictures and files (uploads), these backups, and your scrambled password (config.json). Copy that folder to back up your work or move it to another computer.'
+          : 'In the data folder on your host (DATA_DIR): your text, uploads, these backups and your scrambled password.')),
+      el('div', { class: 'card-block' }, el('h3', {}, 'Put your site online'),
+        el('p', { class: 'muted small' }, 'Download your finished site and upload it to a free host. Anything you hid is left out, and the editor and your password are never included. '), el('button', { type: 'button', class: 'link-btn', onclick: () => select({ kind: 'hosting' }) }, 'Open Publish'))));
     try {
       const list = await api('/api/backups');
       backups.replaceChildren(...(list.length ? list.map((name) => {
@@ -1029,7 +1033,7 @@
       document.body.append(a); a.click(); a.remove();
       toast('Downloading my-website.zip…', 'ok');
     };
-    ed.append(...panel('Publish your site', 'Download the finished site and upload it to any free static host. The editor and your password are not included.',
+    ed.append(...panel('Publish your site', 'Download the finished site and upload it to any free static host. The editor, your password and anything you hid are not included.',
       el('div', { class: 'card-block' },
         el('h3', {}, '1. Download'),
         el('p', { class: 'muted small' }, 'Save first, then download one .zip with your whole site. (Developers: ', el('code', {}, 'npm run export'), ' writes the same files to dist/.)'),
@@ -1076,6 +1080,7 @@
         } catch (err) { toast(err.message, 'err'); }
       } },
         el('h3', {}, 'Change password'),
+        el('p', { class: 'muted small' }, 'Your password is stored scrambled in config.json in your data folder, so it moves with that folder. Changing it signs out every other browser.'),
         el('label', { class: 'field' }, el('span', { class: 'label' }, 'Current password'), pwWrap(cur)),
         el('div', { class: 'field' }, el('div', { class: 'label-row' }, el('label', { class: 'label', for: 'pw-new' }, 'New password'), suggest), pwWrap(nxt), meter),
         el('div', { class: 'field' }, el('label', { class: 'label', for: 'pw-rep' }, 'Confirm new password'), pwWrap(rep), match),
@@ -1083,7 +1088,7 @@
       el('div', { class: 'card-block' }, el('h3', {}, 'Keyboard shortcuts'),
         el('ul', { class: 'kbd-list', html: '<li><kbd>Ctrl</kbd>+<kbd>S</kbd> Save</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo (outside text boxes)</li><li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> Redo</li>' })),
       el('div', { class: 'card-block session' },
-        el('div', {}, el('h3', {}, 'Session'), el('p', { class: 'muted small' }, 'Sign out of the editor on this device. Unsaved changes will be lost.')),
+        el('div', {}, el('h3', {}, 'Session'), el('p', { class: 'muted small' }, 'You’re signed out automatically after 30 minutes without activity. Sign out now on this device; unsaved changes will be lost.')),
         el('button', { class: 'btn danger-outline', onclick: async () => {
           if (isDirty() && !confirm('You have unsaved changes. Sign out anyway?')) return;
           await api('/api/logout', { method: 'POST' }); savedJson = JSON.stringify(content); location.reload();

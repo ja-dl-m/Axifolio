@@ -1,5 +1,5 @@
 // Exports the public site (without the editor) to dist/ for any static host.
-// The editor's Hosting guide has a "Download my website" button that does the same as a .zip.
+// The editor's Publish panel has a "Download my website" button that does the same as a .zip.
 const fs = require('fs');
 const path = require('path');
 const { collectStaticSite } = require('./static-site');

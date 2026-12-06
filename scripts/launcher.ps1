@@ -309,7 +309,7 @@ function Add-Log([string]$line) {
   if ($line -match 'is running') { $script:ready = $true; $script:problem = $null }
   if ($line -match '^\s*Data dir:\s*(.+)$') { $script:dataDir = $Matches[1].Trim() }
   if ($line -match '^\s*Password:\s*admin123') { $script:defaultPass = $true }
-  if ($line -match 'already in use') { $script:problem = "Port $Port is busy. $AppName may already be open in another window." }
+  if ($line -match 'already in use') { $script:problem = "Port $Port is busy: $AppName is probably open in another window. Use that window's Open editor button, or close it and turn this on again." }
   if ($line -match 'needs Node\.js 18') { $script:problem = 'This computer has an old Node.js. Install the latest LTS version.' }
 }
 
@@ -389,7 +389,7 @@ function Update-View {
   if ($state -eq $script:lastState) { return }
   $script:lastState = $state
   switch ($state) {
-    'on'       { $fg = $c.OK;   $bg = $c.OKSOFT;   $t = 'Running';   $s = 'Your editor is open on this computer.' }
+    'on'       { $fg = $c.OK;   $bg = $c.OKSOFT;   $t = 'Running';   $s = 'Click Open editor to edit. Only this computer can reach it.' }
     'starting' { $fg = $c.WARN; $bg = $c.WARNSOFT; $t = 'Starting';  $s = 'One moment...' }
     'problem'  { $fg = $c.BAD;  $bg = $c.BADSOFT;  $t = "Couldn't start"; $s = $script:problem }
     'nonode'   { $fg = $c.BAD;  $bg = $c.BADSOFT;  $t = 'Node.js needed'; $s = 'Install the free LTS version, then open this window again.' }

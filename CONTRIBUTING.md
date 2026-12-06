@@ -15,7 +15,7 @@ Thanks for helping out! Axifolio is meant to stay a small, readable starter that
 npm start
 ```
 
-Open http://localhost:3000/admin/ and sign in with `admin123` (works on your own computer only).
+The terminal prints the site and editor addresses. The editor gets a new private address every start; to keep one while you work, set `ADMIN_PATH` first (`$env:ADMIN_PATH="dev-editor"; npm start`, then open http://localhost:3000/dev-editor/). `/admin` always shows "page not found". Sign in with `admin123` (works on your own computer only).
 
 To reset the sample content: `npm run seed -- --force`
 
@@ -28,7 +28,7 @@ To reset the sample content: `npm run seed -- --force`
 
 ## Good first contributions
 
-- A new section type (see *Extending* in the README).
+- A new section type (see *Make it your own* in the README).
 - A new design style, color palette or font.
 - Translations of the editor's labels.
 - Bug fixes and accessibility improvements.

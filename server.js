@@ -1,5 +1,5 @@
 // Axifolio server — zero dependencies (Node 18+).
-// Serves the public site, the /admin editor, and a small JSON API for content + media.
+// Serves the public site, the editor (at a private address, see ADMIN_PATH), and a small JSON API for content + media.
 //   node server.js          start the server
 //   node server.js --open   …and open the editor in the browser (used by the "Start Axifolio" files)
 if (Number(process.versions.node.split('.')[0]) < 18) {
@@ -30,9 +30,10 @@ const HOST = process.env.HOST || (process.argv.includes('--open') ? '127.0.0.1' 
 // The editor never lives at /admin (that always shows "page not found"). It is at ADMIN_PATH, a secret
 // word you choose (e.g. ADMIN_PATH=studio-7k2q, for online hosting), or else at a new random address on
 // every start. The Windows app window and the Start files open it for you; the address is also printed below.
+let ADMIN_PATH_CHOSEN = false;
 const ADMIN_PATH = (() => {
   const want = String(process.env.ADMIN_PATH || '').replace(/^\/+|\/+$/g, '');
-  if (want && want.toLowerCase() !== 'admin' && /^[\w-]{4,64}$/.test(want)) return '/' + want;
+  if (want && want.toLowerCase() !== 'admin' && /^[\w-]{4,64}$/.test(want)) { ADMIN_PATH_CHOSEN = true; return '/' + want; }
   if (want) console.log('  ADMIN_PATH must be a secret word (4-64 letters, numbers, - or _) other than "admin". Using a random address instead.');
   return '/edit-' + crypto.randomBytes(8).toString('hex');
 })();
@@ -222,7 +223,7 @@ async function api(req, res, url) {
     const wait = loginBlocked(req);
     if (wait) return json(res, 429, { error: `Too many wrong passwords. Try again in ${wait} minute${wait > 1 ? 's' : ''}.` });
     if (usingDefaultPassword() && !isLocalRequest(req)) {
-      return json(res, 403, { error: 'This online copy has no password yet. Set the ADMIN_PASSWORD variable on your host, then restart it (see the Hosting guide).' });
+      return json(res, 403, { error: 'This online copy has no password yet. Set the ADMIN_PASSWORD variable on your host, then restart it (see the README).' });
     }
     const body = await readJson(req, 10000);
     if (!checkPassword(body.password || '', req)) {
@@ -252,7 +253,7 @@ async function api(req, res, url) {
   }
 
   if (p === '/api/password' && m === 'POST') {
-    if (process.env.ADMIN_PASSWORD) return json(res, 400, { error: 'Password is set by the ADMIN_PASSWORD environment variable.' });
+    if (process.env.ADMIN_PASSWORD) return json(res, 400, { error: 'This copy’s password comes from the ADMIN_PASSWORD setting on your host. Change it there and restart.' });
     const wait = loginBlocked(req);
     if (wait) return json(res, 429, { error: `Too many wrong passwords. Try again in ${wait} minute${wait > 1 ? 's' : ''}.` });
     const { current, next } = await readJson(req, 10000);
@@ -411,8 +412,13 @@ function openBrowser(url) {
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.log(`\n  Port ${PORT} is already in use - Axifolio is probably already running.`);
-    console.log(`  Open http://localhost:${PORT}${ADMIN_PATH}/ in your browser, or close the other window first.\n`);
-    openBrowser(`http://localhost:${PORT}${ADMIN_PATH}/`);
+    if (ADMIN_PATH_CHOSEN) {
+      console.log(`  Open http://localhost:${PORT}${ADMIN_PATH}/ in your browser, or close the other window first.\n`);
+      openBrowser(`http://localhost:${PORT}${ADMIN_PATH}/`);
+    } else {
+      // The running copy has its own private editor address, so a new one would only show "page not found".
+      console.log('  Use the window that is already open (its Open editor button), or close it and start again.\n');
+    }
     process.exit(1);
   }
   throw err;
