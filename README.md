@@ -100,6 +100,17 @@ Text stays at least 15px and grows with the visitor's browser text size. Menus a
 | `DATA_DIR` | `./data` | Folder for content, uploads, backups and password. If it is empty on startup, the sample content is added. |
 | `ADMIN_PASSWORD` | `admin123` (this computer only) | Editor password. When set, it overrides the password saved in Settings. **Required online** unless you bring a `config.json` with a changed password. |
 | `PORT` | `3000` | Port the server listens on. Most hosts set this for you. |
+| `HOST` | this computer only with the Start files; all networks with `npm start` | Network address to listen on. Set `0.0.0.0` to reach a local copy from other devices. |
+
+## Your data stays on your computer
+
+Everything you do in the editor is saved in the `data` folder inside your own copy of Axifolio, on your own computer: text in `content.json`, pictures and files in `uploads/`, automatic backups in `backups/`, and your scrambled password in `config.json`.
+
+- Nothing is sent to the Axifolio authors or anyone else. There are no accounts, no tracking and no update checks.
+- While it runs on your computer, the editor only accepts connections from that same computer, not from other devices on your network.
+- The only outside downloads are fonts from Google Fonts. None of your content is sent with them.
+- Your site only goes online when you upload it yourself (see Publishing).
+- Back up the `data` folder now and then. It holds all your work.
 
 ## Security
 

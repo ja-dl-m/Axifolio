@@ -23,6 +23,10 @@ const CONTENT = path.join(DATA, 'content.json');
 const CONFIG = path.join(DATA, 'config.json');
 
 const PORT = Number(process.env.PORT) || 3000;
+// Started on a computer (Start files / app window): only that computer can connect, so nothing is
+// reachable from the local network and Windows doesn't ask about the firewall.
+// Plain `npm start` (online hosting) listens on every network interface, as hosts need.
+const HOST = process.env.HOST || (process.argv.includes('--open') ? '127.0.0.1' : '');
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_BACKUPS = 30;
 
@@ -346,7 +350,8 @@ server.on('error', (err) => {
   throw err;
 });
 
-server.listen(PORT, () => {
+const listenArgs = HOST ? [PORT, HOST] : [PORT];
+server.listen(...listenArgs, () => {
   openBrowser(`http://localhost:${PORT}/admin/`);
   if (process.argv.includes('--open')) console.log('\n  Keep this window open while you edit. Close it to stop Axifolio.');
   console.log(`\n  Axifolio is running`);

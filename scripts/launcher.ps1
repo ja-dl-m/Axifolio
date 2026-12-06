@@ -325,6 +325,7 @@ function Start-Server {
   $psi.RedirectStandardError = $true
   $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
   $psi.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+  $psi.EnvironmentVariables['HOST'] = '127.0.0.1'   # only this computer can connect
   $script:ready = $false; $script:opened = $true; $script:problem = $null
   $ui.Log.Clear()
   $script:proc = [System.Diagnostics.Process]::Start($psi)
