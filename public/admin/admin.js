@@ -1110,7 +1110,8 @@
     set(k, v) { try { if (v) localStorage.setItem('axf-start-' + k, '1'); else localStorage.removeItem('axf-start-' + k); } catch { /* storage blocked */ } },
   };
   const isSample = (u) => /(^|\/)uploads\/sample-/.test(String(u || ''));
-  const sampleSections = () => content.sections.filter((s) => s.visible !== false && /uploads\/sample-/.test(JSON.stringify(s)));
+  // Shown sections that still show a sample picture. Hidden items don't count: they never reach the site.
+  const sampleSections = () => content.sections.filter((s) => s.visible !== false && /uploads\/sample-/.test(JSON.stringify({ ...s, items: Array.isArray(s.items) ? s.items.filter((i) => !i || i.hidden !== true) : s.items })));
   function startSteps() {
     const p = content.profile || {}, t = content.theme || {};
     const samples = sampleSections();
